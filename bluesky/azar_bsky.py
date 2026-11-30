@@ -90,7 +90,8 @@ def facetas(texto):
 def publicar(texto, idioma="es"):
     handle, clave = os.environ.get("BSKY_HANDLE"), os.environ.get("BSKY_APP_PASSWORD")
     if not handle or not clave:
-        print("::warning::Faltan los secretos BSKY_HANDLE y BSKY_APP_PASSWORD: no se publica nada.")
+        falta = [n for n, v in (("BSKY_HANDLE", handle), ("BSKY_APP_PASSWORD", clave)) if not v]
+        print(f"::warning::Falta {' y '.join(falta)}: no se publica nada.")
         sys.exit(0)
     s = llamar("com.atproto.server.createSession", {"identifier": handle, "password": clave})
     post = {"$type": "app.bsky.feed.post", "text": texto, "langs": [idioma],
