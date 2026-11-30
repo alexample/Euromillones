@@ -126,8 +126,8 @@ def guion(ext, hoy: dt.date, base: dt.datetime, mem):
         ev.append({"t": cuando, "texto": texto, "img": img, "alt": alt})
 
     post(h(8, 0), f"🎄 SORTEO VIRTUAL DE LA LOTERÍA DE NAVIDAD · {hoy:%d/%m/%Y}\n\n"
-         "Buenos días. Se abren las puertas del salón de sorteos y el público va ocupando sus asientos. "
-         "Retransmitimos el acto en este hilo, a la hora real.\n\n#LoteríaDeNavidad #SorteoVirtual")
+         "Buenos días. Se abren las puertas del salón y el público ocupa sus asientos. "
+         "Retransmitimos el acto en este hilo, a la hora real.\n\n⚠️ Es una SIMULACIÓN: los números no son los del sorteo oficial.\n\n#LoteríaDeNavidad #SorteoVirtual")
     post(h(8, 30), "🏛️ Se constituye la mesa que preside el sorteo: presidente, interventor y vocales ocupan su sitio "
          "en el estrado. Junto a ellos, el jefe de sorteos y el notario darán fe de todo lo que ocurra.")
     post(h(8, 38), "🔍 Varios asistentes suben al escenario a examinar las bolas, con permiso del presidente. "
@@ -153,13 +153,14 @@ def guion(ext, hoy: dt.date, base: dt.datetime, mem):
             orden = f" ({vistos[k]}.º de {cuantos})" if cuantos > 1 else ""
             intro = {"G": "💥💥 ¡¡EL GORDO!! 💥💥", "2": "🥈 ¡SEGUNDO PREMIO!", "3": "🥉 ¡TERCER PREMIO!",
                      "4": "🎉 ¡Cuarto premio!", "5": "✨ " + RND.choice(FRASES_5)}[k]
-            txt = (f"{intro}{orden}\n\nTabla {e['tabla']}, alambre {e['alambre']}. Los niños cantan el {e['num']}"
+            txt = (f"{intro}{orden}\n⚠️ Simulación, no es el sorteo oficial.\n\nTabla {e['tabla']}, alambre {e['alambre']}. Los niños cantan el {e['num']}"
                    f" —{canto(e['num'])}— … ¡{letras(imp * 10)}{' de' if imp * 10 % 1_000_000 == 0 else ''} euros!\n\n{euros(imp)} al décimo · {euros(imp * 10)} a la serie.")
             if k == "G": txt += f"\nReintegro para los terminados en {e['num'][-1]}."
             if e["num"] in mem:
                 txt += f"\n\n🔁 ¡Este número ya fue {mem[e['num']][0]}!"
             if len(txt) > 295: txt = txt.replace(f" · {euros(imp * 10)} a la serie", "")
             if len(txt) > 295: txt = txt.replace(f" —{canto(e['num'])}—", "")
+            if len(txt) > 295: txt = txt.replace("Los niños cantan el", "Sale el")
             post(e["hora"], txt,
                  img=(e["num"], nombre, f"{euros(imp)} al décimo", hoy, e["serie"], e["fraccion"]),
                  alt=f"Décimo de Navidad (simulado) con el número {e['num']}: {nombre}, {euros(imp)} al décimo.")
@@ -186,7 +187,7 @@ def guion(ext, hoy: dt.date, base: dt.datetime, mem):
         nums = [e["num"] for e in may if e["premio"] == kk]
         corto = {"G": "Gordo", "2": "2.º", "3": "3.º", "4": "4.º", "5": "5.º"}[kk]
         lin.append(f"{corto}: {' · '.join(nums)}")
-    post(fin + dt.timedelta(seconds=30), "📜 RESUMEN\n\n" + "\n".join(lin) + f"\n\nReintegro: {g[-1]}")
+    post(fin + dt.timedelta(seconds=30), "📜 RESUMEN (simulación)\n\n" + "\n".join(lin) + f"\n\nReintegro: {g[-1]}")
     post(fin + dt.timedelta(seconds=60), "LISTA", None)        # se rellena con el enlace al final
     ev.sort(key=lambda x: x["t"])
     return ev
@@ -282,8 +283,9 @@ def main():
         hoy = dt.date.today(); base = dt.datetime.now(MADRID).replace(hour=0, minute=0, second=0, microsecond=0)
         ext = sortear(); horario(ext, base.replace(hour=9, minute=9), base.replace(hour=13, minute=25))
         e = next(x for x in guion(ext, hoy, base, memoria()) if "GORDO" in x["texto"])
-        texto = "🧪 EJEMPLO del sorteo virtual diario (empieza cada día a las 8:00)\n\n" + e["texto"]
-        if len(texto) > 295: texto = texto.replace(f" · {euros(4_000_000)} a la serie", "")
+        texto = "🧪 EJEMPLO del sorteo virtual diario (cada día a las 8:00)\n\n" + e["texto"]
+        for quita in (f" · {euros(4_000_000)} a la serie", f" —{canto(e['img'][0])}—"):
+            if len(texto) > 295: texto = texto.replace(quita, "")
         print(texto)
         if not prueba: print("→", Hilo().publicar(texto, decimo(*e["img"]), e["alt"]))
         return
