@@ -1,0 +1,12 @@
+{
+  "tipo": "euromillones",
+  "rotacion": ["euromillones", "primitiva", "bonoloto", "gordo", "quiniela"],
+  "rotar_en_orden": false,
+  "rango": {"min": 1, "max": 100, "cantidad": 6, "sin_repetir": true},
+  "cabecera": "Números del azar de hoy",
+  "pie": "",
+  "con_fecha": true,
+  "hashtags": true,
+  "zona": "Europe/Madrid",
+  "idioma": "es"
+}

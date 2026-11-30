@@ -1,0 +1,29 @@
+name: Bluesky azar
+on:
+  schedule:
+    - cron: "3 8 * * *"        # 09:03 en invierno / 10:03 en verano (hora de Madrid); cámbialo a tu gusto
+  workflow_dispatch:
+    inputs:
+      tipo:
+        description: "euromillones, primitiva, bonoloto, gordo, navidad, nino, quiniela, dado, moneda, rango o rotar (vacío = config.json)"
+        required: false
+      prueba:
+        description: "Solo probar (no publica)"
+        type: boolean
+        default: false
+concurrency: bluesky-azar
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: bluesky
+      - name: Publicar
+        env:
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
+          TIPO: ${{ inputs.tipo }}
+          PRUEBA: ${{ inputs.prueba }}
+        run: python3 bluesky/azar_bsky.py
