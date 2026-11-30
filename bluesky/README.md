@@ -24,3 +24,13 @@ export BSKY_HANDLE=minombre.bsky.social BSKY_APP_PASSWORD=xxxx-xxxx-xxxx-xxxx
 python3 azar_bsky.py --prueba            # ver el texto sin publicar
 python3 azar_bsky.py --cada 60           # publicar cada hora sin parar
 ```
+
+# Sorteo virtual de la Lotería de Navidad (`navidad_bsky.py`)
+Cada día a las 8:00 (hora de Madrid) abre un hilo en Bluesky y retransmite a la hora real un sorteo simulado:
+apertura del salón, mesa, examen y carga de bolas, señal del presidente, cada premio mayor con su **décimo editado**
+(número, serie, fracción, banda del premio y marca «SIMULACIÓN»), cierre de cada tabla con relevo de niños,
+fin del sorteo y resumen. La lista completa (con la pedrea) se guarda en `bluesky/sorteos/AAAA-MM-DD.md`.
+Avisa si un número premiado ya salió en otro sorteo virtual o en un Navidad/Niño real.
+
+Pruebas: Actions → «Sorteo virtual de Navidad (Bluesky)» → Run workflow con `ya = 15` (todo el acto en 15 minutos)
+o marcando «Solo probar».

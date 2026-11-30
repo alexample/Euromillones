@@ -1,0 +1,32 @@
+name: Sorteo virtual de Navidad (Bluesky)
+on:
+  schedule:
+    - cron: "50 5 * * *"     # 07:50 en verano (Madrid)
+    - cron: "50 6 * * *"     # 07:50 en invierno (Madrid); la que no toca termina sola
+  workflow_dispatch:
+    inputs:
+      ya:
+        description: "Empezar ya y comprimir todo el acto en estos minutos (0 = horario real de hoy)"
+        default: "0"
+      prueba:
+        description: "Solo probar (no publica)"
+        type: boolean
+        default: false
+concurrency: navidad-bsky
+permissions:
+  contents: write
+jobs:
+  sorteo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pillow
+      - name: Retransmisión
+        env:
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE || vars.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD || vars.BSKY_APP_PASSWORD }}
+          YA: ${{ inputs.ya }}
+          PRUEBA: ${{ inputs.prueba }}
+          PYTHONUNBUFFERED: "1"
+        run: python3 bluesky/navidad_bsky.py
