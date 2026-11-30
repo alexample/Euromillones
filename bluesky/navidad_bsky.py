@@ -272,10 +272,21 @@ def subir(hoy, nombre):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--prueba", action="store_true")
+    ap.add_argument("--ejemplo", action="store_true", help="publica solo un Gordo de muestra")
     ap.add_argument("--ya", type=float, default=0, help="empezar ya, comprimiendo el acto en estos minutos")
     a = ap.parse_args()
     prueba = a.prueba or os.environ.get("PRUEBA", "").lower() in ("1", "true")
     ya = a.ya or float(os.environ.get("YA") or 0)
+    if a.ejemplo or os.environ.get("EJEMPLO", "").lower() in ("1", "true"):
+        # Una sola publicación de muestra: el Gordo de un sorteo simulado ahora mismo
+        hoy = dt.date.today(); base = dt.datetime.now(MADRID).replace(hour=0, minute=0, second=0, microsecond=0)
+        ext = sortear(); horario(ext, base.replace(hour=9, minute=9), base.replace(hour=13, minute=25))
+        e = next(x for x in guion(ext, hoy, base, memoria()) if "GORDO" in x["texto"])
+        texto = "🧪 EJEMPLO del sorteo virtual diario (empieza cada día a las 8:00)\n\n" + e["texto"]
+        if len(texto) > 295: texto = texto.replace(f" · {euros(4_000_000)} a la serie", "")
+        print(texto)
+        if not prueba: print("→", Hilo().publicar(texto, decimo(*e["img"]), e["alt"]))
+        return
 
     ahora = dt.datetime.now(MADRID); hoy = ahora.date()
     if not prueba and not ya:
