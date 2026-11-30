@@ -231,9 +231,9 @@ class Hilo:
 
 
 # ------------------------------------------------------------------ guardar resultados
-def guardar(ext, hoy, carpeta=os.path.join(AQUI, "sorteos")):
+def guardar(ext, hoy, carpeta=os.path.join(AQUI, "sorteos"), nombre=None):
     os.makedirs(carpeta, exist_ok=True)
-    base = os.path.join(carpeta, hoy.isoformat())
+    base = os.path.join(carpeta, nombre or hoy.isoformat())
     may = [e for e in ext if e["premio"] != "P"]
     json.dump({"fecha": hoy.isoformat(),
                "mayores": [{"num": e["num"], "premio": e["premio"], "hora": e["hora"].strftime("%H:%M:%S")} for e in may],
@@ -253,7 +253,7 @@ def guardar(ext, hoy, carpeta=os.path.join(AQUI, "sorteos")):
     return base
 
 
-def subir(hoy):
+def subir(hoy, nombre):
     """Guarda la lista en el repositorio (solo en GitHub Actions)."""
     if not os.environ.get("GITHUB_ACTIONS"): return None
     cmds = [["git", "config", "user.name", "github-actions[bot]"],
@@ -263,7 +263,7 @@ def subir(hoy):
     for _ in range(4):
         subprocess.run(["git", "pull", "-q", "--rebase", "origin", "main"], cwd=os.path.join(AQUI, ".."))
         if subprocess.run(["git", "push", "-q", "origin", "HEAD:main"], cwd=os.path.join(AQUI, "..")).returncode == 0:
-            return f"https://github.com/{REPO}/blob/main/bluesky/sorteos/{hoy.isoformat()}.md"
+            return f"https://github.com/{REPO}/blob/main/bluesky/sorteos/{nombre}.md"
         time.sleep(5)
     return None
 
@@ -299,8 +299,9 @@ def main():
     hilo = Hilo()
     for n, e in enumerate(ev):
         if e["texto"] == "LISTA":
-            guardar(ext, hoy, "/tmp/sorteos" if prueba else os.path.join(AQUI, "sorteos"))
-            url = None if prueba else subir(hoy)
+            nombre = hoy.isoformat() + (f"-{dt.datetime.now(MADRID):%H%M}" if ya else "")   # las pruebas no cuentan como el de hoy
+            guardar(ext, hoy, "/tmp/sorteos" if prueba else os.path.join(AQUI, "sorteos"), nombre)
+            url = None if prueba else subir(hoy, nombre)
             e["texto"] = ("📄 Lista completa con los 1.807 premios (y la pedrea):\n" + url) if url else \
                 "📄 La lista completa queda guardada en el repositorio. ¡Mañana, otro sorteo virtual a las 8:00!"
         if not prueba:
