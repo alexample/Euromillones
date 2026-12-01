@@ -97,10 +97,15 @@ def resultado_cupon(tipo, fecha):
     except Exception as e:
         print("ONCE:", e); return None
     t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"<script.*?</script>|<style.*?</style>", "", t, flags=re.S)))
-    m = re.search(r"celebrado el \w+, (\d+) de (\w+) de (\d{4}).*?Número: (\d{5}), serie: (\d+)", t)
-    if not m: return None
-    d = dt.date(int(m.group(3)), MESES.index(m.group(2).lower()) + 1, int(m.group(1)))
-    return {"num": m.group(4), "serie": int(m.group(5))} if d.isoformat() == fecha else None
+    # La página puede poner el sorteo de hoy como «Resultados … de hoy martes, 1 de diciembre de 2026 … Número: 12345, serie: 067»
+    # o como «Último sorteo celebrado el …»: se busca cada fecha seguida de su número y serie.
+    for m in re.finditer(r"(\d{1,2}) de (\w+) de (\d{4})(.{0,700}?)Número: (\d{5}), serie: (\d+)", t):
+        if m.group(2).lower() not in MESES or "Pendiente" in m.group(4): continue
+        d = dt.date(int(m.group(3)), MESES.index(m.group(2).lower()) + 1, int(m.group(1)))
+        if d.isoformat() == fecha: return {"num": m.group(5), "serie": int(m.group(6))}
+    i = t.find("Resultados del")
+    print("ONCE sin resultado para", fecha, "→", t[i:i + 400] if i >= 0 else t[:300])
+    return None
 
 
 def premio_cupon(tipo, mio, serie, r):
