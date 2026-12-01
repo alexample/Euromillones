@@ -1,0 +1,20 @@
+name: Datos archivo RTVE
+on:
+  workflow_dispatch:
+  push:
+    paths: ["bluesky/build_rtve.py"]
+permissions:
+  contents: write
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u bluesky/build_rtve.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bluesky/rtve_archivo.json; git diff --cached --quiet && exit 0
+          git commit -qm "Catálogo del Archivo de RTVE"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
