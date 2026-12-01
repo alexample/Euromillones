@@ -1,0 +1,24 @@
+name: Sonda sv
+on:
+  push:
+    paths: [".github/workflows/sonda-sv.yml"]
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          cat > p.py <<'PY'
+          import urllib.request, re
+          def busca(lat, lon, r=60):
+              pb = (f"!1m5!1sapiv3!5sUS!11m2!1m1!1b0!2m4!1m2!3d{lat}!4d{lon}!2d{r}!3m18!2m2!1ses!2sES!9m1!1e2"
+                    "!11m12!1m3!1e2!2b1!3e2!1m3!1e3!2b1!3e2!1m3!1e10!2b1!3e2!4m6!1e1!1e2!1e3!1e4!1e8!1e6")
+              u = "https://maps.googleapis.com/maps/api/js/GeoPhotoService.SingleImageSearch?pb=" + pb + "&callback=_xdc_._v2mub5"
+              t = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=30).read().decode("utf-8", "replace")
+              return t
+          for nombre, lat, lon in [("Puerta del Sol", 40.4169, -3.7035), ("Villaralbo", 41.4926, -5.6837), ("Monte Perdido", 42.6753, 0.0347), ("Mar", 40.0, 1.5), ("Campo Teruel", 40.8, -1.2)]:
+              t = busca(lat, lon)
+              ids = re.findall(r'\[\d,"([\w-]{22})"\]', t)
+              coords = re.findall(r'\[null,null,(-?\d+\.\d+),(-?\d+\.\d+)\]', t)
+              print(nombre, len(t), ids[:2], coords[:1], t[:160].replace("\n"," "))
+          PY
+          python3 p.py
