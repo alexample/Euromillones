@@ -12,7 +12,7 @@ Uso:
   python3 navidad_bsky.py --prueba    # simula y lo enseña todo de golpe, sin publicar (guarda los décimos en /tmp)
   python3 navidad_bsky.py --ya 20     # empieza ya y comprime todo el acto en 20 minutos (publicando)
 """
-import argparse, datetime as dt, glob, json, os, subprocess, sys, time
+import argparse, datetime as dt, glob, json, os, re, subprocess, sys, time
 from zoneinfo import ZoneInfo
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -117,12 +117,24 @@ def memoria():
 
 
 # ------------------------------------------------------------------ guion de la retransmisión
+ETIQUETA = "#RandomLottery"
+
+def etiqueta(texto):
+    """Todas las publicaciones del sorteo llevan #RandomLottery (se acorta el texto si hace falta)."""
+    t = texto.rstrip()
+    if ETIQUETA not in t: t = t.replace("\n\n#LoteríaDeNavidad", f"\n\n{ETIQUETA} #LoteríaDeNavidad") if "#LoteríaDeNavidad" in t else t + "\n\n" + ETIQUETA
+    for quita, por in ((r" · [\d.]+ € a la serie", ""), (r" —[a-záéíóúñ ]+—", ""), (r"Los niños cantan el", "Sale el"),
+                       (r"\n⚠️ Simulación, no es el sorteo oficial\.", "\n⚠️ Simulación"), (r"Tabla \d+, alambre \d+\. ", "")):
+        if len(t) <= 296: break
+        t = re.sub(quita, por, t, count=1)
+    return t
 FRASES_5 = ["Va saliendo otro quinto.", "¡Un quinto más!", "Otro quinto premio a la tabla.", "Se reparte otro quinto."]
 
 def guion(ext, hoy: dt.date, base: dt.datetime, mem):
     h = lambda hh, mm: base.replace(hour=hh, minute=mm, second=0)
     ev = []
     def post(cuando, texto, img=None, alt=""):
+        if texto != "LISTA": texto = etiqueta(texto)
         ev.append({"t": cuando, "texto": texto, "img": img, "alt": alt})
 
     post(h(8, 0), f"🎄 SORTEO VIRTUAL DE LA LOTERÍA DE NAVIDAD · {hoy:%d/%m/%Y}\n\n"
@@ -284,8 +296,7 @@ def main():
         ext = sortear(); horario(ext, base.replace(hour=9, minute=9), base.replace(hour=13, minute=25))
         e = next(x for x in guion(ext, hoy, base, memoria()) if "GORDO" in x["texto"])
         texto = "🧪 EJEMPLO del sorteo virtual semanal (domingos a las 8:00)\n\n" + e["texto"]
-        for quita in (f" · {euros(4_000_000)} a la serie", f" —{canto(e['img'][0])}—"):
-            if len(texto) > 295: texto = texto.replace(quita, "")
+        texto = etiqueta(texto)
         print(texto)
         if not prueba: print("→", Hilo().publicar(texto, decimo(*e["img"]), e["alt"]))
         return
@@ -315,8 +326,8 @@ def main():
             nombre = hoy.isoformat() + (f"-{dt.datetime.now(MADRID):%H%M}" if ya else "")   # las pruebas no cuentan como el de hoy
             guardar(ext, hoy, "/tmp/sorteos" if prueba else os.path.join(AQUI, "sorteos"), nombre)
             url = None if prueba else subir(hoy, nombre)
-            e["texto"] = ("📄 Lista completa con los 1.807 premios (y la pedrea):\n" + url) if url else \
-                "📄 La lista completa queda guardada en el repositorio. ¡El domingo que viene, otro sorteo virtual a las 8:00!"
+            e["texto"] = etiqueta(("📄 Lista completa con los 1.807 premios (y la pedrea):\n" + url) if url else
+                "📄 La lista completa queda guardada en el repositorio. ¡El domingo que viene, otro sorteo virtual a las 8:00!")
         if not prueba:
             espera = (cuando(e) - dt.datetime.now(MADRID)).total_seconds()
             if espera > 0: time.sleep(espera)

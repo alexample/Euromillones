@@ -54,7 +54,7 @@ def main():
     url, vid, titulo_yt = youtube(c["artista"], c["cancion"])
     texto = (f"🎵 Canción del día · Número 1 en España en {c['anyo']}\n\n"
              f"{c['artista']} — «{c['cancion']}»\n\n"
-             f"▶️ {'Escúchala en YouTube' if vid else 'Búscala en YouTube'}\n\n#Número1 #Música #{c['anyo']}")
+             f"▶️ {'Escúchala en YouTube' if vid else 'Búscala en YouTube'}\n\n#RandomMusic #Número1 #Música #{c['anyo']}")
     print(texto, "\n", url, titulo_yt)
     if prueba: return
 

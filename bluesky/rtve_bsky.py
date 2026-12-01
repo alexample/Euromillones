@@ -85,9 +85,9 @@ def main():
     resto = re.sub(r"[\d/.\-\s]+", " ", titulo.lower().replace(p["nombre"].lower(), "")).strip(" -–·")
     linea = titulo if resto else ""
     datos = " · ".join(x for x in [f"emitido el {f}" if f else "", f"{mins} min" if mins else ""] if x)
-    texto = "\n\n".join(x for x in [cab, linea, desc, datos, "▶️ Verlo en RTVE Play", "#ArchivoRTVE #TVE"] if x)
+    texto = "\n\n".join(x for x in [cab, linea, desc, datos, "▶️ Verlo en RTVE Play", "#RandomVideo #ArchivoRTVE #TVE"] if x)
     while len(texto) > 295 and desc:
-        desc = limpio(desc, len(desc) - 30); texto = "\n\n".join(x for x in [cab, linea, desc, datos, "▶️ Verlo en RTVE Play", "#ArchivoRTVE #TVE"] if x)
+        desc = limpio(desc, len(desc) - 30); texto = "\n\n".join(x for x in [cab, linea, desc, datos, "▶️ Verlo en RTVE Play", "#RandomVideo #ArchivoRTVE #TVE"] if x)
     print(texto, "\n", url)
     if prueba: return
 

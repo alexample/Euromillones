@@ -67,7 +67,7 @@ def main():
     texto = (f"🎫 Quiniela al azar · Jornada {p.get('j')} (nº {p.get('n')}, {DIAS[f.weekday()]} {f:%d/%m})\n"
              f"Dos columnas a lápiz, sin estudiar nada: puro azar.\n\n"
              f"1.ª  {filas(cols[0])}\n2.ª  {filas(cols[1])}\n"
-             f"Pleno al 15 ({ps[14]['local']}-{ps[14]['visitante']}): {p15}\n\n#Quiniela #LaLiga")
+             f"Pleno al 15 ({ps[14]['local']}-{ps[14]['visitante']}): {p15}\n\n#RandomLottery #Quiniela #LaLiga")
     print(texto, len(texto))
     alt = (f"Boleto de quiniela de estilo 1984, jornada {p.get('j')}, con dos columnas marcadas a lápiz. "
            + " ".join(f"{i + 1}. {x['local']}-{x['visitante']}: {cols[0][i]} y {cols[1][i]}." for i, x in enumerate(ps[:14])))[:1900]

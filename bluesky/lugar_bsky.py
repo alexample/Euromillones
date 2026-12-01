@@ -43,7 +43,7 @@ def main():
     h = f" · {hab:,} hab.".replace(",", ".") if hab else ""
     texto = (f"🎲📍 Lugar al azar de España: {nombre} ({ccaa}){h}\n"
              f"Mirando al {RUMBOS[round(rumbo / 45) % 8]} desde {lat:.4f}, {lon:.4f}\n\n"
-             f"👀 Abrir en Street View\n\n#StreetView #España")
+             f"👀 Abrir en Street View\n\n#RandomPlace #StreetView #España")
     print(texto, "\n", url)
     if not prueba:
         print("→", publicar(texto, enlaces={"Abrir en Street View": url},

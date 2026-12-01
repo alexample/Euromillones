@@ -129,7 +129,7 @@ def componer(cfg, tipo=None):
     etiquetas = cfg.get("hashtags", True)
     if etiquetas:
         extra = etiquetas if isinstance(etiquetas, list) else []
-        partes.append(" ".join("#" + t for t in dict.fromkeys(tags + extra + ["azar"])))
+        partes.append(" ".join("#" + t for t in dict.fromkeys(["RandomLottery"] + tags + extra)))
     texto = "\n\n".join(p for p in partes if p)
     if len(texto) > 300: texto = texto[:297] + "…"    # límite de Bluesky
     return texto
