@@ -78,6 +78,8 @@ def canciones(anyo, titulo):
             c = f[ic + desfase][0].strip(' "“”'); a = f[ia + desfase][0].strip()
             c = re.split(r'"\s*\(', c)[0].strip(' "“”')          # quita la traducción entre paréntesis
             fecha = f[idf + desfase][0] if idf + desfase < len(f) else ""
+            if not re.search(r"[A-Z][a-z]+", fecha):            # la columna de fecha es otra: se busca en toda la fila
+                fecha = " ".join(x for x, _ in f[:max(ic, ia) + desfase])
             m = re.search(r"(January|February|March|April|May|June|July|August|September|October|November|December)", fecha)
             mes = MESES_EN.index(m.group(1)) + 1 if m else None
             if c and a and len(c) < 120 and not re.fullmatch(r"[\d\W]+", c):
