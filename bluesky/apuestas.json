@@ -1,0 +1,62 @@
+[
+{
+"juego": "euromillones",
+"sorteo": "2026-12-01",
+"n": [
+2,
+15,
+19,
+38,
+42
+],
+"e": [
+6,
+12
+],
+"post": "3n3kvxt7nhr2h"
+},
+{
+"juego": "euromillones",
+"sorteo": "2026-12-01",
+"n": [
+12,
+14,
+22,
+25,
+30
+],
+"e": [
+2,
+4
+],
+"post": "3n3lxrue4do27"
+},
+{
+"juego": "euromillones",
+"sorteo": "2026-12-01",
+"n": [
+20,
+25,
+32,
+33,
+34
+],
+"e": [
+2,
+10
+],
+"post": "3n3mg7ylk3n2y"
+},
+{
+"juego": "quiniela",
+"fecha": "2026-12-02",
+"n": 71,
+"j": 26,
+"cols": [
+"1211X2X1221221",
+"X12XX221222112"
+],
+"p15": "M-M",
+"post": "3n3kxlecrsq2e"
+}
+]

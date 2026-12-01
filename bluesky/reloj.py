@@ -93,6 +93,9 @@ def citas(ahora):
     en_sorteo = ahora.weekday() == DIA_SORTEO and SORTEO_DOMINGO[0] <= t.hour * 60 + t.minute <= SORTEO_DOMINGO[1]
     if t <= ahora <= t + dt.timedelta(minutes=40) and not en_sorteo:
         out.append(("lugar-bsky.yml", t, {}))
+    for h, m in ((10, 35), (22, 35), (23, 35)):                    # resultados de Euromillones y Quiniela
+        t = hoy.replace(hour=h, minute=m)
+        if t <= ahora <= t + dt.timedelta(minutes=30): out.append(("resultados-bsky.yml", t, {}))
     if ahora.hour % 2 == 0:                                        # datos de quinielas, cada 2 h
         t = hoy.replace(minute=17)
         if t <= ahora <= t + dt.timedelta(minutes=60): out.append(("datos-quinielas.yml", t, None))

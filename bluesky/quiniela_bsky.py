@@ -88,6 +88,9 @@ def main():
     if fa: rec["facets"] = fa
     r = llamar("com.atproto.repo.createRecord", {"repo": s["did"], "collection": "app.bsky.feed.post", "record": rec}, s["accessJwt"])
     print("→", f"https://bsky.app/profile/{s['handle']}/post/{r['uri'].rsplit('/', 1)[-1]}")
+    from apuestas import guardar                       # para compararla con el resultado de la jornada
+    guardar({"juego": "quiniela", "fecha": p["f"], "n": p.get("n"), "j": p.get("j"), "cols": cols, "p15": p15,
+             "post": r["uri"].rsplit("/", 1)[-1]})
 
 
 if __name__ == "__main__":

@@ -179,7 +179,11 @@ def main():
             alt = f"Resguardo de Euromillones FALSO y simulado con la combinación {fmt(n)} y estrellas {fmt(e)}. No tiene ningún valor."
             if prueba: open("/tmp/resguardo_post.jpg", "wb").write(img)
         if not prueba:
-            print("Publicado:", publicar(texto, cfg.get("idioma", "es"), imagen=img, alt=alt or ""), flush=True)
+            url = publicar(texto, cfg.get("idioma", "es"), imagen=img, alt=alt or "")
+            print("Publicado:", url, flush=True)
+            if img:                                    # se guarda para compararla con el resultado del sorteo
+                from apuestas import guardar
+                guardar({"juego": "euromillones", "sorteo": dia.isoformat(), "n": n, "e": e, "post": url.rsplit("/", 1)[-1]})
         if a.cada <= 0: break
         time.sleep(a.cada * 60)
 

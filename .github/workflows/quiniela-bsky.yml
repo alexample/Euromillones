@@ -11,6 +11,8 @@ on:
         type: boolean
         default: false
 concurrency: quiniela-bsky
+permissions:
+  contents: write
 jobs:
   publicar:
     runs-on: ubuntu-latest
@@ -38,3 +40,11 @@ jobs:
           YA: ${{ inputs.ya }}
           PRUEBA: ${{ inputs.prueba }}
         run: python3 bluesky/quiniela_bsky.py
+      - name: Guardar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bluesky/apuestas.json 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -qm "Apuesta publicada"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done

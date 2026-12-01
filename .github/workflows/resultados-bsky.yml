@@ -1,0 +1,35 @@
+name: Resultados (Bluesky)
+on:
+  workflow_dispatch:
+    inputs:
+      prueba:
+        description: "Solo probar (no publica)"
+        type: boolean
+        default: false
+      sorteo:
+        description: "Probar con un sorteo de Euromillones pasado (AAAA-MM-DD)"
+        default: ""
+concurrency: resultados-bsky
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publicar
+        env:
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE || vars.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD || vars.BSKY_APP_PASSWORD }}
+          PRUEBA: ${{ inputs.prueba }}
+          SORTEO: ${{ inputs.sorteo }}
+        run: python3 bluesky/resultados_bsky.py
+      - name: Guardar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bluesky/resultados.json 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -qm "Resultado publicado"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
