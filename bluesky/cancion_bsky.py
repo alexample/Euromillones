@@ -53,7 +53,10 @@ def main():
     c = RND.choice(libres)
     url, vid, titulo_yt = youtube(c["artista"], c["cancion"])
     MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
-    cuando = f"{MESES[c['mes'] - 1]} de {c['anyo']}" if c.get("mes") else str(c["anyo"])
+    mes = c.get("mes")
+    mismo = [x for x in todas if x["anyo"] == c["anyo"]]
+    if mes == 12 and mismo.index(c) < 2: mes = 1        # la 1.ª semana del año a veces lleva fecha de finales de diciembre
+    cuando = f"{MESES[mes - 1]} de {c['anyo']}" if mes else str(c["anyo"])
     texto = (f"🎵 Canción del día · Número 1 en España en {cuando}\n\n"
              f"{c['artista']} — «{c['cancion']}»\n\n"
              f"▶️ {'Escúchala en YouTube' if vid else 'Búscala en YouTube'}\n\n#RandomMusic #Número1 #Música #{c['anyo']}")
