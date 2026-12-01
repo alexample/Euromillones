@@ -52,7 +52,9 @@ def main():
     libres = [c for c in todas if clave(c) not in usadas] or todas
     c = RND.choice(libres)
     url, vid, titulo_yt = youtube(c["artista"], c["cancion"])
-    texto = (f"🎵 Canción del día · Número 1 en España en {c['anyo']}\n\n"
+    MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
+    cuando = f"{MESES[c['mes'] - 1]} de {c['anyo']}" if c.get("mes") else str(c["anyo"])
+    texto = (f"🎵 Canción del día · Número 1 en España en {cuando}\n\n"
              f"{c['artista']} — «{c['cancion']}»\n\n"
              f"▶️ {'Escúchala en YouTube' if vid else 'Búscala en YouTube'}\n\n#RandomMusic #Número1 #Música #{c['anyo']}")
     print(texto, "\n", url, titulo_yt)
@@ -62,7 +64,7 @@ def main():
     if not h or not k: raise SystemExit("Faltan BSKY_HANDLE / BSKY_APP_PASSWORD")
     s = llamar("com.atproto.server.createSession", {"identifier": h, "password": k})
     tarjeta = {"uri": url, "title": titulo_yt or f"{c['artista']} — {c['cancion']}",
-               "description": f"Número 1 en España en {c['anyo']}"}
+               "description": f"Número 1 en España en {cuando}"}
     if vid:   # miniatura del vídeo para la tarjeta
         try:
             img = urllib.request.urlopen(urllib.request.Request(f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg", headers=UA), timeout=30).read()

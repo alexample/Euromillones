@@ -6,6 +6,7 @@ Formato: [{"anyo":1985, "fecha":"7 January", "artista":"...", "cancion":"..."}],
 import html, json, os, re, time, urllib.parse, urllib.request
 from html.parser import HTMLParser
 
+MESES_EN = "January February March April May June July August September October November December".split()
 H = {"User-Agent": "RandomLotteryBot/1.0 (github.com/alexample/Euromillones)"}
 AQUI = os.path.dirname(os.path.abspath(__file__))
 
@@ -69,14 +70,18 @@ def canciones(anyo, titulo):
         # con dos cabeceras (p. ej. ventas / radio) se usan las columnas de la primera lista
         ic = next((i for i, x in enumerate(heads) if re.search(r"song|single|title", x, re.I)), None)
         ia = next((i for i, x in enumerate(heads) if re.search(r"artist", x, re.I)), None)
+        idf = next((i for i, x in enumerate(heads) if re.search(r"date|week|issue|chart", x, re.I)), 0)
         if ic is None or ia is None: continue
         desfase = len(filas[cab[0]]) - len(heads) if len(cab) > 1 else 0
         for f in filas[cab[-1] + 1:]:
             if len(f) <= max(ic, ia) + desfase: continue
             c = f[ic + desfase][0].strip(' "“”'); a = f[ia + desfase][0].strip()
             c = re.split(r'"\s*\(', c)[0].strip(' "“”')          # quita la traducción entre paréntesis
+            fecha = f[idf + desfase][0] if idf + desfase < len(f) else ""
+            m = re.search(r"(January|February|March|April|May|June|July|August|September|October|November|December)", fecha)
+            mes = MESES_EN.index(m.group(1)) + 1 if m else None
             if c and a and len(c) < 120 and not re.fullmatch(r"[\d\W]+", c):
-                out.append({"anyo": anyo, "artista": a, "cancion": c})
+                out.append({"anyo": anyo, "mes": mes, "artista": a, "cancion": c})
         if out: break
     return out
 
@@ -98,7 +103,7 @@ def main():
         print(anyo, n, cs[:1])
         time.sleep(3)
     json.dump(todas, open(os.path.join(AQUI, "numeros1.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
-    print("total", len(todas), "años", len({c["anyo"] for c in todas}))
+    print("total", len(todas), "años", len({c["anyo"] for c in todas}), "con mes", sum(1 for c in todas if c.get("mes")))
 
 
 if __name__ == "__main__":
