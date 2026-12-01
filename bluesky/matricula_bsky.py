@@ -140,7 +140,9 @@ def main():
     if prueba:
         open("/tmp/matricula.png", "wb").write(img); return
     print("→", publicar(texto, img, tam, f"Matrícula española {placa}, última serie publicada por la DGT el {fecha}."))
-    json.dump({"placa": placa, "fecha": fecha, "publicado": ahora.date().isoformat()}, open(ESTADO, "w", encoding="utf-8"), ensure_ascii=False)
+    estado = {"placa": placa, "fecha": fecha}
+    estado["publicado"] = previo.get("publicado") if ya else ahora.date().isoformat()   # las manuales no cuentan
+    json.dump(estado, open(ESTADO, "w", encoding="utf-8"), ensure_ascii=False)
 
 
 if __name__ == "__main__":
