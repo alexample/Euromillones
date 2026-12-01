@@ -84,6 +84,49 @@ def anuncio_em(fecha, r, apuestas):
     return t
 
 
+# ------------------------------------------------------------------ Cupón de la ONCE
+MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
+PREMIOS_ONCE = {"diario": (500_000, 35_000, 250, 25, 6, 2), "cuponazo": (6_000_000, 40_000, 500, 50, 6, 3)}
+NOMBRE_ONCE = {"diario": "Cupón Diario", "cuponazo": "Cuponazo"}
+
+
+def resultado_cupon(tipo, fecha):
+    u = {"diario": "https://www.juegosonce.es/resultados-cupon-diario", "cuponazo": "https://www.juegosonce.es/resultados-cuponazo"}[tipo]
+    try:
+        t = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": H["User-Agent"], "Accept-Language": "es-ES"}), timeout=40).read().decode("utf-8", "replace")
+    except Exception as e:
+        print("ONCE:", e); return None
+    t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"<script.*?</script>|<style.*?</style>", "", t, flags=re.S)))
+    m = re.search(r"celebrado el \w+, (\d+) de (\w+) de (\d{4}).*?Número: (\d{5}), serie: (\d+)", t)
+    if not m: return None
+    d = dt.date(int(m.group(3)), MESES.index(m.group(2).lower()) + 1, int(m.group(1)))
+    return {"num": m.group(4), "serie": int(m.group(5))} if d.isoformat() == fecha else None
+
+
+def premio_cupon(tipo, mio, serie, r):
+    p = PREMIOS_ONCE[tipo]; n = r["num"]
+    if mio == n: return ("5 cifras y serie", p[0]) if serie == r["serie"] else ("5 cifras", p[1])
+    for k, i in ((4, 2), (3, 3), (2, 4)):
+        if mio[:k] == n[:k]: return (f"{k} primeras cifras", p[i])
+        if mio[-k:] == n[-k:]: return (f"{k} últimas cifras", p[i])
+    if mio[0] == n[0]: return ("primera cifra (reintegro)", p[5])
+    if mio[-1] == n[-1]: return ("última cifra (reintegro)", p[5])
+    return None
+
+
+def anuncio_cupon(fecha, r, apuestas):
+    tipo = apuestas[0]["tipo"]; d = dt.date.fromisoformat(fecha)
+    lin = [f"🎫 Resultado del {NOMBRE_ONCE[tipo]} de la ONCE · {DIAS[d.weekday()]} {d:%d/%m/%Y}",
+           f"Número premiado: {r['num']} · serie {r['serie']:03d}", "Nuestro número al azar:"]
+    alguno = False
+    for a in apuestas:
+        pr = premio_cupon(tipo, a["num"], a["serie"], r)
+        lin.append(f"{a['num']} · serie {a['serie']:03d} → " + (f"✅ {pr[0]} ({euros(pr[1])})" if pr else "❌"))
+        alguno = alguno or bool(pr)
+    lin.append("¡Premio! (simulado: no se jugó de verdad)" if alguno else "Sin premio esta vez.")
+    return "\n".join(lin[:2]) + "\n\n" + "\n".join(lin[2:]) + f"\n\n#RandomLottery #ONCE #{NOMBRE_ONCE[tipo].replace(' ', '')}"
+
+
 # ------------------------------------------------------------------ Quiniela
 def signo(m):
     g = [int(x) for x in re.findall(r"\d+", m or "")]
@@ -161,6 +204,10 @@ def main():
             r = resultado_em(clave)
             if not r: print("Sin resultado aún:", juego, clave); continue
             texto = anuncio_em(clave, r, lista)
+        elif juego == "cupon":
+            r = resultado_cupon(lista[0]["tipo"], clave)
+            if not r: print("Sin resultado aún:", juego, clave); continue
+            texto = anuncio_cupon(clave, r, lista)
         else:
             r = resultado_q(clave)
             if not r: print("Jornada sin terminar:", clave); continue
