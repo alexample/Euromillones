@@ -1,0 +1,49 @@
+name: Ultima matricula (Bluesky)
+on:
+  schedule:
+    - cron: "55 15 * * *"    # 17:55 en verano (Madrid)
+    - cron: "55 16 * * *"    # 17:55 en invierno (Madrid); la que no toca termina sola
+  workflow_dispatch:
+    inputs:
+      ya:
+        description: "Publicar ya, sin mirar la hora"
+        type: boolean
+        default: false
+      prueba:
+        description: "Solo probar (no publica)"
+        type: boolean
+        default: false
+concurrency: matricula-bsky
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: ¿Hay un sorteo virtual en marcha?
+        id: sorteo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh run list -R "$GITHUB_REPOSITORY" --workflow navidad-bsky.yml --status in_progress --json databaseId -q length || echo 0)
+          echo "activo=$n" >> "$GITHUB_OUTPUT"; echo "Sorteos en marcha: $n"
+      - run: pip install --quiet pillow
+      - name: Publicar
+        if: steps.sorteo.outputs.activo == '0' || inputs.ya
+        env:
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE || vars.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD || vars.BSKY_APP_PASSWORD }}
+          YA: ${{ inputs.ya }}
+          PRUEBA: ${{ inputs.prueba }}
+        run: python3 bluesky/matricula_bsky.py
+      - name: Guardar el último dato
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bluesky/matricula.json 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -qm "Última matrícula publicada"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done

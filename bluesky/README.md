@@ -34,3 +34,8 @@ Avisa si un número premiado ya salió en otro sorteo virtual o en un Navidad/Ni
 
 Pruebas: Actions → «Sorteo virtual de Navidad (Bluesky)» → Run workflow con `ya = 15` (todo el acto en 15 minutos)
 o marcando «Solo probar».
+
+# Última matrícula (`matricula_bsky.py`)
+Cada día sobre las 18:00 (si no hay sorteo virtual en marcha) publica la última matrícula asignada por la DGT,
+tomada de matricula-smv.com (microdatos oficiales), con una imagen de la placa y cuántas matrículas ha avanzado
+desde el aviso anterior. Guarda el último dato en `bluesky/matricula.json`.
