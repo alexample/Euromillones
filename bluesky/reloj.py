@@ -21,6 +21,7 @@ DIARIAS = [
     ("bluesky-azar.yml", {}, "loteria"),                                  # Euromillones
     ("wiki-bsky.yml", {"ya": "true"}, "wiki"),
     ("rtve-bsky.yml", {"ya": "true"}, "video"),
+    ("netflix-bsky.yml", {}, "netflix"),
     ("cancion-bsky.yml", {"ya": "true"}, "musica"),
     ("matricula-bsky.yml", {"ya": "true"}, "matricula"),
 ]

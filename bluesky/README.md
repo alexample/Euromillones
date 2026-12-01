@@ -60,3 +60,7 @@ Cada día a las 16:00 publica un capítulo al azar de los ~500 programas, series
 # Wikipedia al azar (`wiki_bsky.py`)
 Cada día a las 14:00 publica un artículo al azar de la Wikipedia en español (sin desambiguaciones ni esbozos,
 mejor con imagen), con su resumen y la tarjeta del artículo. Etiqueta #RandomWiki.
+
+# Netflix al azar (`netflix_bsky.py`)
+Una vez al día (hora al azar) publica una serie de Netflix elegida al azar entre ~2.150 (Wikidata, `netflix.json`)
+con su sinopsis de la Wikipedia en español y enlace a Netflix. Etiqueta #RandomNetflix. No repite.
