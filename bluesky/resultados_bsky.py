@@ -147,7 +147,7 @@ def main():
     todas = leer()
 
     if a.sorteo:      # prueba con un sorteo pasado y una combinación cualquiera
-        r = resultado_em(a.sorteo); print(json.dumps(r, default=str)[:600])
+        r = resultado_em(a.sorteo); print(str(r)[:900])
         if r: print(anuncio_em(a.sorteo, r, [{"n": [1, 2, 3, 4, 5], "e": [1, 2]}]))
         return
 
