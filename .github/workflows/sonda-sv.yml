@@ -6,10 +6,10 @@ jobs:
   s:
     runs-on: ubuntu-latest
     steps:
+      - run: pip install --quiet pillow
       - run: |
           cat > p.py <<'PY'
           import urllib.request, math, io, subprocess
-          subprocess.run(["pip","install","-q","pillow"])
           from PIL import Image
           def tile(lat, lon, z):
               n = 2 ** z; x = (lon + 180) / 360 * n
