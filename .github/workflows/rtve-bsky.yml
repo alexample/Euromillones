@@ -1,0 +1,36 @@
+name: Archivo RTVE (Bluesky)
+on:
+  workflow_dispatch:
+    inputs:
+      ya:
+        description: "Publicar ya, sin mirar la hora"
+        type: boolean
+        default: false
+      prueba:
+        description: "Solo probar (no publica)"
+        type: boolean
+        default: false
+concurrency: rtve-bsky
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publicar
+        env:
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE || vars.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD || vars.BSKY_APP_PASSWORD }}
+          YA: ${{ inputs.ya }}
+          PRUEBA: ${{ inputs.prueba }}
+        run: python3 bluesky/rtve_bsky.py
+      - name: Guardar los ya publicados
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bluesky/rtve_publicados.json 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -qm "Vídeo del Archivo RTVE publicado"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done

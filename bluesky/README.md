@@ -52,3 +52,7 @@ Si la próxima jornada aún no está publicada, ese día no publica.
 # Canción del día (`cancion_bsky.py`)
 Cada día a las 21:00 publica un número 1 en España (1980-2026, listas de Wikipedia → `numeros1.json`, se rehace con
 el flujo «Datos numeros 1») con su vídeo de YouTube y miniatura. No repite hasta agotar la lista.
+
+# Archivo de RTVE (`rtve_bsky.py`)
+Cada día a las 16:00 publica un capítulo al azar de los ~500 programas, series y documentales del Archivo de RTVE Play
+(catálogo en `rtve_archivo.json`, se rehace con el flujo «Datos archivo RTVE»), con miniatura y enlace. No repite.
