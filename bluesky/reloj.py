@@ -15,13 +15,14 @@ DURACION = 5 * 3600 + 40 * 60          # se relanza a las 5 h 40 min
 
 # (flujo, hora, minuto, margen en minutos para recuperar si el reloj llega tarde, entradas[, días de la semana 0=lunes])
 DIARIAS = [
-    ("navidad-bsky.yml", 7, 50, 80, {}),
+    ("navidad-bsky.yml", 7, 50, 80, {}, {6}),        # una vez a la semana: domingo
     ("quiniela-bsky.yml", 17, 0, 45, {}, {4}),       # una vez a la semana: viernes
     ("matricula-bsky.yml", 18, 0, 90, {}),
     ("bluesky-azar.yml", 19, 0, 45, {}),
     ("cancion-bsky.yml", 21, 0, 45, {}),
 ]
-SORTEO = (dt.time(7, 55), dt.time(13, 35))   # sin lugares mientras se retransmite el sorteo
+SORTEO = (dt.time(7, 55), dt.time(13, 35))   # sin lugares mientras se retransmite el sorteo (los domingos)
+DIA_SORTEO = 6
 
 
 def gh(metodo, ruta, cuerpo=None):
@@ -54,7 +55,8 @@ def citas(ahora):
         t = hoy.replace(hour=h, minute=m)
         if t <= ahora <= t + dt.timedelta(minutes=margen): out.append((flujo, t, ent))
     t = hoy.replace(minute=7)                                      # lugar al azar, cada hora a y 7
-    if t <= ahora <= t + dt.timedelta(minutes=40) and not (SORTEO[0] <= t.time() <= SORTEO[1]):
+    en_sorteo = ahora.weekday() == DIA_SORTEO and SORTEO[0] <= t.time() <= SORTEO[1]
+    if t <= ahora <= t + dt.timedelta(minutes=40) and not en_sorteo:
         out.append(("lugar-bsky.yml", t, {}))
     if ahora.hour % 2 == 0:                                        # datos de quinielas, cada 2 h
         t = hoy.replace(minute=17)

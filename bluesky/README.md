@@ -26,7 +26,7 @@ python3 azar_bsky.py --cada 60           # publicar cada hora sin parar
 ```
 
 # Sorteo virtual de la Lotería de Navidad (`navidad_bsky.py`)
-Cada día a las 8:00 (hora de Madrid) abre un hilo en Bluesky y retransmite a la hora real un sorteo simulado:
+Cada domingo a las 8:00 (hora de Madrid) abre un hilo en Bluesky y retransmite a la hora real un sorteo simulado:
 apertura del salón, mesa, examen y carga de bolas, señal del presidente, cada premio mayor con su **décimo editado**
 (número, serie, fracción, banda del premio y marca «SIMULACIÓN»), cierre de cada tabla con relevo de niños,
 fin del sorteo y resumen. La lista completa (con la pedrea) se guarda en `bluesky/sorteos/AAAA-MM-DD.md`.

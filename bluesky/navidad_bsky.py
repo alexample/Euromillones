@@ -283,7 +283,7 @@ def main():
         hoy = dt.date.today(); base = dt.datetime.now(MADRID).replace(hour=0, minute=0, second=0, microsecond=0)
         ext = sortear(); horario(ext, base.replace(hour=9, minute=9), base.replace(hour=13, minute=25))
         e = next(x for x in guion(ext, hoy, base, memoria()) if "GORDO" in x["texto"])
-        texto = "🧪 EJEMPLO del sorteo virtual diario (cada día a las 8:00)\n\n" + e["texto"]
+        texto = "🧪 EJEMPLO del sorteo virtual semanal (domingos a las 8:00)\n\n" + e["texto"]
         for quita in (f" · {euros(4_000_000)} a la serie", f" —{canto(e['img'][0])}—"):
             if len(texto) > 295: texto = texto.replace(quita, "")
         print(texto)
@@ -316,7 +316,7 @@ def main():
             guardar(ext, hoy, "/tmp/sorteos" if prueba else os.path.join(AQUI, "sorteos"), nombre)
             url = None if prueba else subir(hoy, nombre)
             e["texto"] = ("📄 Lista completa con los 1.807 premios (y la pedrea):\n" + url) if url else \
-                "📄 La lista completa queda guardada en el repositorio. ¡Mañana, otro sorteo virtual a las 8:00!"
+                "📄 La lista completa queda guardada en el repositorio. ¡El domingo que viene, otro sorteo virtual a las 8:00!"
         if not prueba:
             espera = (cuando(e) - dt.datetime.now(MADRID)).total_seconds()
             if espera > 0: time.sleep(espera)
