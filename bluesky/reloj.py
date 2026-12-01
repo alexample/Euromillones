@@ -13,10 +13,10 @@ REPO = os.environ["GITHUB_REPOSITORY"]; TOKEN = os.environ["GITHUB_TOKEN"]; YO =
 MADRID = ZoneInfo("Europe/Madrid")
 DURACION = 5 * 3600 + 40 * 60          # se relanza a las 5 h 40 min
 
-# (flujo, hora, minuto, margen en minutos para recuperar si el reloj llega tarde, entradas)
+# (flujo, hora, minuto, margen en minutos para recuperar si el reloj llega tarde, entradas[, días de la semana 0=lunes])
 DIARIAS = [
     ("navidad-bsky.yml", 7, 50, 80, {}),
-    ("quiniela-bsky.yml", 17, 0, 45, {}),
+    ("quiniela-bsky.yml", 17, 0, 45, {}, {4}),       # una vez a la semana: viernes
     ("matricula-bsky.yml", 18, 0, 90, {}),
     ("bluesky-azar.yml", 19, 0, 45, {}),
     ("cancion-bsky.yml", 21, 0, 45, {}),
@@ -49,7 +49,8 @@ def citas(ahora):
     """Citas pendientes ahora mismo: (flujo, hora de la cita, entradas)."""
     hoy = ahora.replace(second=0, microsecond=0)
     out = []
-    for flujo, h, m, margen, ent in DIARIAS:
+    for flujo, h, m, margen, ent, *dias in DIARIAS:
+        if dias and ahora.weekday() not in dias[0]: continue
         t = hoy.replace(hour=h, minute=m)
         if t <= ahora <= t + dt.timedelta(minutes=margen): out.append((flujo, t, ent))
     t = hoy.replace(minute=7)                                      # lugar al azar, cada hora a y 7

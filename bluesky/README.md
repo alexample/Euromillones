@@ -45,7 +45,7 @@ Cada hora (salvo mientras se retransmite el sorteo virtual) publica un núcleo d
 con un enlace que abre Google Street View en la panorámica más cercana, mirando en una dirección al azar.
 
 # Quiniela al azar (`quiniela_bsky.py`)
-Todos los días a las 17:00 publica dos columnas al azar y el pleno al 15 de la próxima jornada, dibujadas a lápiz
+Cada viernes a las 17:00 publica dos columnas al azar y el pleno al 15 de la próxima jornada, dibujadas a lápiz
 en el boleto de 1984 de la app Quinielas (misma plantilla `Boleto80.kt`, renderizada con `boleto/Render.kt`).
 Si la próxima jornada aún no está publicada, ese día no publica.
 
