@@ -17,18 +17,19 @@ DURACION = 5 * 3600 + 40 * 60          # se relanza a las 5 h 40 min
 # Todo es azar, también la hora: cada día se sortea a qué hora sale cada publicación, respetando su frecuencia.
 # El sorteo usa la fecha como semilla, así que si el reloj se relanza a mitad de día el plan es el mismo.
 #   (flujo, entradas, «familia»): dos publicaciones de la misma familia nunca salen a menos de FAMILIA_H horas
+# (flujo, entradas, familia, veces al día, días de la semana o None, (inicio, fin) en minutos o None)
 DIARIAS = [
-    ("bluesky-azar.yml", {}, "loteria"),                                  # Euromillones
-    ("wiki-bsky.yml", {"ya": "true"}, "wiki"),
-    ("rtve-bsky.yml", {"ya": "true"}, "video"),
-    ("netflix-bsky.yml", {}, "netflix"),
-    ("cupon-bsky.yml", {}, "loteria", {0, 1, 2, 3, 4}, (9 * 60, 20 * 60 + 30)),   # ONCE: lunes-jueves diario, viernes cuponazo
-    ("cancion-bsky.yml", {"ya": "true"}, "musica"),
-    ("matricula-bsky.yml", {"ya": "true"}, "matricula"),
+    ("wiki-bsky.yml", {"ya": "true"}, "wiki", 5, None, None),
+    ("rtve-bsky.yml", {"ya": "true"}, "video", 5, None, None),
+    ("cancion-bsky.yml", {"ya": "true"}, "musica", 5, None, None),
+    ("netflix-bsky.yml", {}, "netflix", 5, None, None),
+    ("bluesky-azar.yml", {}, "loteria", 1, None, None),                                   # Euromillones
+    ("matricula-bsky.yml", {"ya": "true"}, "matricula", 1, None, None),
+    ("cupon-bsky.yml", {}, "loteria", 1, {0, 1, 2, 3, 4}, (9 * 60, 20 * 60 + 30)),       # ONCE: L-J diario, V cuponazo
 ]
-VENTANA = (9 * 60, 23 * 60)              # las diarias, entre las 9:00 y las 23:00
-SEPARACION_MIN = 45                      # entre dos publicaciones cualesquiera del plan
-FAMILIA_H = 3                            # entre dos de la misma familia (p. ej. Euromillones y quiniela)
+VENTANA = (8 * 60, 23 * 60 + 50)         # las diarias, entre las 8:00 y las 23:50
+SEPARACION_MIN = 20                      # entre dos publicaciones cualesquiera del plan
+FAMILIA_H = 3                            # entre dos de lotería (Euromillones, cupón, quiniela)
 SORTEO_DOMINGO = (7 * 60 + 50, 13 * 60 + 35)
 QUINIELA_VIERNES = (9 * 60, 13 * 60)     # viernes por la mañana
 MARGEN = 45                              # minutos para recuperar una cita si el reloj llega tarde
@@ -36,32 +37,36 @@ DIA_SORTEO = 6
 
 
 def plan(dia: dt.date):
-    """[(minuto del día, flujo, entradas)] para ese día."""
+    """[(minuto del día, flujo, entradas)] para ese día. Las que salen varias veces se reparten a lo largo del día
+    (una en cada tramo, a una hora al azar dentro del tramo), y ninguna queda a menos de SEPARACION_MIN de otra."""
     import random
     r = random.Random(f"random-lottery-{dia.isoformat()}")
+    ini = VENTANA[0] if dia.weekday() != DIA_SORTEO else SORTEO_DOMINGO[1] + 20       # el domingo, tras el sorteo
     fijas = []
     if dia.weekday() == DIA_SORTEO:
-        fijas.append((SORTEO_DOMINGO[0], "navidad-bsky.yml", {}, "loteria", SORTEO_DOMINGO[1] - SORTEO_DOMINGO[0]))
-    if dia.weekday() == 4:
-        fijas.append((r.randint(*QUINIELA_VIERNES), "quiniela-bsky.yml", {"ya": "true"}, "loteria", 0))
+        fijas.append((SORTEO_DOMINGO[0], "navidad-bsky.yml", {}))
+    # 1) lotería: pocas y separadas FAMILIA_H horas entre sí
+    loto = [("quiniela-bsky.yml", {"ya": "true"}, QUINIELA_VIERNES)] if dia.weekday() == 4 else []
+    loto += [(f, e, v or (VENTANA[0], VENTANA[1])) for f, e, fam, n, dias, v in DIARIAS
+             if fam == "loteria" and (dias is None or dia.weekday() in dias)]
     for _ in range(5000):
-        citas = list(fijas)
-        ini = VENTANA[0] if dia.weekday() != DIA_SORTEO else SORTEO_DOMINGO[1] + 20   # el domingo, tras el sorteo
-        for flujo, ent, fam, *extra in DIARIAS:
-            dias = extra[0] if extra else None
-            if dias is not None and dia.weekday() not in dias: continue
-            a, b = extra[1] if len(extra) > 1 else (VENTANA[0], VENTANA[1])
-            citas.append((r.randint(max(ini, a), b), flujo, ent, fam, 0))
-        citas.sort()
-        ok = True
-        for a in range(len(citas)):
-            for b in range(a + 1, len(citas)):
-                ta, tb = citas[a], citas[b]
-                hueco = tb[0] - (ta[0] + ta[4])
-                if hueco < SEPARACION_MIN or (ta[3] == tb[3] and hueco < FAMILIA_H * 60): ok = False; break
-            if not ok: break
-        if ok: return [(m, f, e) for m, f, e, _, _ in citas]
-    return [(m, f, e) for m, f, e, _, _ in sorted(citas)]
+        ts = [r.randint(max(ini, a), b) for _, _, (a, b) in loto]
+        if all(abs(x - y) >= FAMILIA_H * 60 for k, x in enumerate(ts) for y in ts[k + 1:]): break
+    citas = [(t, f, e) for t, (f, e, _) in zip(ts, loto)] if loto else []
+    # 2) el resto, repartidas en tramos iguales
+    for f, e, fam, n, dias, v in DIARIAS:
+        if fam == "loteria" or (dias is not None and dia.weekday() not in dias): continue
+        a, b = v or (ini, VENTANA[1]); a = max(a, ini); tramo = (b - a) / n
+        citas += [(int(a + tramo * (k + r.uniform(0.25, 0.75))), f, e) for k in range(n)]
+    # 3) separación mínima entre todas (se empujan hacia delante y, si se pasan del final, hacia atrás)
+    citas.sort()
+    for k in range(1, len(citas)):
+        if citas[k][0] < citas[k - 1][0] + SEPARACION_MIN:
+            citas[k] = (citas[k - 1][0] + SEPARACION_MIN,) + citas[k][1:]
+    for k in range(len(citas) - 1, -1, -1):
+        tope = VENTANA[1] if k == len(citas) - 1 else citas[k + 1][0] - SEPARACION_MIN
+        if citas[k][0] > tope: citas[k] = (tope,) + citas[k][1:]
+    return sorted(fijas + citas)
 
 
 def gh(metodo, ruta, cuerpo=None):
