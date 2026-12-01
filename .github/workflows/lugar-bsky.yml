@@ -28,6 +28,7 @@ jobs:
         run: |
           n=$(gh run list -R "$GITHUB_REPOSITORY" --workflow navidad-bsky.yml --status in_progress --json databaseId -q length || echo 0)
           echo "activo=$n" >> "$GITHUB_OUTPUT"; echo "Sorteos en marcha: $n"
+      - run: pip install --quiet pillow
       - name: Publicar
         if: steps.sorteo.outputs.activo == '0' || github.event_name == 'workflow_dispatch'
         env:
