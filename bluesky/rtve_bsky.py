@@ -81,12 +81,14 @@ def main():
     f = fecha(v)
     mins = round((v.get("duration") or 0) / 60000)
     cab = f"📼 Del Archivo de RTVE · {p['nombre']}"
-    linea = titulo if titulo.lower() != p["nombre"].lower() else ""
+    # Sin título si solo repite el programa o la fecha (muchos capítulos del archivo se titulan así)
+    resto = re.sub(r"[\d/.\-\s]+", " ", titulo.lower().replace(p["nombre"].lower(), "")).strip(" -–·")
+    linea = titulo if resto else ""
     datos = " · ".join(x for x in [f"emitido el {f}" if f else "", f"{mins} min" if mins else ""] if x)
     texto = "\n\n".join(x for x in [cab, linea, desc, datos, "▶️ Verlo en RTVE Play", "#ArchivoRTVE #TVE"] if x)
     while len(texto) > 295 and desc:
         desc = limpio(desc, len(desc) - 30); texto = "\n\n".join(x for x in [cab, linea, desc, datos, "▶️ Verlo en RTVE Play", "#ArchivoRTVE #TVE"] if x)
-    print(texto, "\n", url, "\n", sorted(v.keys()))
+    print(texto, "\n", url)
     if prueba: return
 
     h, k = os.environ.get("BSKY_HANDLE"), os.environ.get("BSKY_APP_PASSWORD")
