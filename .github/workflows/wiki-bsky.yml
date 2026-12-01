@@ -1,0 +1,27 @@
+name: Wikipedia al azar (Bluesky)
+on:
+  workflow_dispatch:
+    inputs:
+      ya:
+        description: "Publicar ya, sin mirar la hora"
+        type: boolean
+        default: false
+      prueba:
+        description: "Solo probar (no publica)"
+        type: boolean
+        default: false
+concurrency: wiki-bsky
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: bluesky }
+      - name: Publicar
+        env:
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE || vars.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD || vars.BSKY_APP_PASSWORD }}
+          YA: ${{ inputs.ya }}
+          PRUEBA: ${{ inputs.prueba }}
+        run: python3 bluesky/wiki_bsky.py

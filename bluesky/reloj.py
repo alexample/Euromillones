@@ -16,6 +16,7 @@ DURACION = 5 * 3600 + 40 * 60          # se relanza a las 5 h 40 min
 # (flujo, hora, minuto, margen en minutos para recuperar si el reloj llega tarde, entradas[, días de la semana 0=lunes])
 DIARIAS = [
     ("navidad-bsky.yml", 7, 50, 80, {}, {6}),        # una vez a la semana: domingo
+    ("wiki-bsky.yml", 14, 0, 45, {}),
     ("rtve-bsky.yml", 16, 0, 45, {}),
     ("quiniela-bsky.yml", 17, 0, 45, {}, {4}),       # una vez a la semana: viernes
     ("matricula-bsky.yml", 18, 0, 90, {}),

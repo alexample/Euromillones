@@ -56,3 +56,7 @@ el flujo «Datos numeros 1») con su vídeo de YouTube y miniatura. No repite ha
 # Archivo de RTVE (`rtve_bsky.py`)
 Cada día a las 16:00 publica un capítulo al azar de los ~500 programas, series y documentales del Archivo de RTVE Play
 (catálogo en `rtve_archivo.json`, se rehace con el flujo «Datos archivo RTVE»), con miniatura y enlace. No repite.
+
+# Wikipedia al azar (`wiki_bsky.py`)
+Cada día a las 14:00 publica un artículo al azar de la Wikipedia en español (sin desambiguaciones ni esbozos,
+mejor con imagen), con su resumen y la tarjeta del artículo. Etiqueta #RandomWiki.
