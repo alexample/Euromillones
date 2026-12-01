@@ -10,7 +10,7 @@ Corre gratis en GitHub Actions o en cualquier servidor con Python 3.9+, sin inst
    - `BSKY_APP_PASSWORD` → la contraseña de aplicación
 3. Pestaña **Actions → Bluesky azar → Run workflow** para probar (marca «Solo probar» si no quieres publicar aún).
 
-Publica solo cada día a las 09:03 (hora de Madrid en invierno). La hora está en `.github/workflows/bluesky-azar.yml` (cron en UTC).
+Publica solo cada día a las 19:00 (hora de Madrid). La hora está en `.github/workflows/bluesky-azar.yml` (cron en UTC).
 
 ## Qué publica — `config.json`
 - `tipo`: `euromillones`, `primitiva`, `bonoloto`, `gordo`, `navidad`, `nino`, `quiniela`, `dado`, `moneda`, `rango` o `rotar`.

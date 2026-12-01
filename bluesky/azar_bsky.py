@@ -145,6 +145,12 @@ def main():
     cfg = json.load(open(a.config, encoding="utf-8")) if os.path.exists(a.config) else {}
     tipo = a.tipo or os.environ.get("TIPO") or None
     prueba = a.prueba or os.environ.get("PRUEBA", "").lower() in ("1", "true", "si", "sí")
+    ventana = os.environ.get("VENTANA")          # p. ej. "18:45-19:50": solo publica en esa franja (hora de Madrid)
+    if ventana:
+        ahora = datetime.datetime.now(ZoneInfo("Europe/Madrid")).strftime("%H:%M")
+        a0, a1 = ventana.split("-")
+        if not (a0 <= ahora <= a1):
+            print(f"Son las {ahora} en Madrid: esta ejecución no toca."); return
     while True:
         texto = componer(cfg, tipo)
         print(texto, "\n" + "-" * 40, flush=True)
