@@ -1,0 +1,20 @@
+name: Datos Netflix
+on:
+  workflow_dispatch:
+  push:
+    paths: ["bluesky/build_netflix.py"]
+permissions:
+  contents: write
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 bluesky/build_netflix.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bluesky/netflix.json; git diff --cached --quiet && exit 0
+          git commit -qm "Series de Netflix (Wikidata)"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
