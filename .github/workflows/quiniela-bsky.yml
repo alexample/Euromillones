@@ -1,0 +1,43 @@
+name: Quiniela al azar (Bluesky)
+on:
+  schedule:
+    - cron: "58 14 * * *"    # 16:58 en verano (Madrid)
+    - cron: "58 15 * * *"    # 16:58 en invierno (Madrid); la que no toca termina sola
+  workflow_dispatch:
+    inputs:
+      ya:
+        description: "Publicar ya, sin mirar la hora"
+        type: boolean
+        default: false
+      prueba:
+        description: "Solo probar (no publica)"
+        type: boolean
+        default: false
+concurrency: quiniela-bsky
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: actions/cache@v4
+        with: { path: ~/kotlinc, key: kotlinc-2.0.21 }
+      - name: Compilar la plantilla del boleto (Boleto80.kt de la app)
+        run: |
+          if [ ! -x ~/kotlinc/bin/kotlinc ]; then
+            curl -sSL -o /tmp/k.zip https://github.com/JetBrains/kotlin/releases/download/v2.0.21/kotlin-compiler-2.0.21.zip
+            unzip -q /tmp/k.zip -d ~ 
+          fi
+          A=quinielas/src/main/java/com/quinielas/app
+          ~/kotlinc/bin/kotlinc $A/Boleto80.kt $A/Modelo.kt bluesky/boleto/Render.kt -d /tmp/render 2>&1 | grep -v "^warning" || true
+          echo "RENDER=java -cp /tmp/render:$HOME/kotlinc/lib/kotlin-stdlib.jar RenderKt" >> "$GITHUB_ENV"
+      - run: pip install --quiet pillow
+      - name: Publicar
+        env:
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE || vars.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD || vars.BSKY_APP_PASSWORD }}
+          YA: ${{ inputs.ya }}
+          PRUEBA: ${{ inputs.prueba }}
+        run: python3 bluesky/quiniela_bsky.py
