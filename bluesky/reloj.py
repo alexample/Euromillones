@@ -53,20 +53,29 @@ def plan(dia: dt.date):
         ts = [r.randint(max(ini, a), b) for _, _, (a, b) in loto]
         if all(abs(x - y) >= FAMILIA_H * 60 for k, x in enumerate(ts) for y in ts[k + 1:]): break
     citas = [(t, f, e) for t, (f, e, _) in zip(ts, loto)] if loto else []
-    # 2) el resto, repartidas en tramos iguales
-    for f, e, fam, n, dias, v in DIARIAS:
-        if fam == "loteria" or (dias is not None and dia.weekday() not in dias): continue
-        a, b = v or (ini, VENTANA[1]); a = max(a, ini); tramo = (b - a) / n
-        citas += [(int(a + tramo * (k + r.uniform(0.25, 0.75))), f, e) for k in range(n)]
-    # 3) separación mínima entre todas (se empujan hacia delante y, si se pasan del final, hacia atrás)
-    citas.sort()
-    for k in range(1, len(citas)):
-        if citas[k][0] < citas[k - 1][0] + SEPARACION_MIN:
-            citas[k] = (citas[k - 1][0] + SEPARACION_MIN,) + citas[k][1:]
-    for k in range(len(citas) - 1, -1, -1):
-        tope = VENTANA[1] if k == len(citas) - 1 else citas[k + 1][0] - SEPARACION_MIN
-        if citas[k][0] > tope: citas[k] = (tope,) + citas[k][1:]
-    return sorted(fijas + citas)
+    base = citas
+    mejor, nota = None, -1
+    for _ in range(300):                  # se prueban varios repartos y se queda el que más separa las iguales
+        citas = list(base)
+        # 2) el resto, repartidas en tramos iguales
+        for f, e, fam, n, dias, v in DIARIAS:
+            if fam == "loteria" or (dias is not None and dia.weekday() not in dias): continue
+            a, b = v or (ini, VENTANA[1]); a = max(a, ini); tramo = (b - a) / n
+            citas += [(int(a + tramo * (k + r.uniform(0.15, 0.85))), f, e) for k in range(n)]
+        # 3) separación mínima entre todas (se empujan hacia delante y, si se pasan del final, hacia atrás)
+        citas.sort()
+        for k in range(1, len(citas)):
+            if citas[k][0] < citas[k - 1][0] + SEPARACION_MIN:
+                citas[k] = (citas[k - 1][0] + SEPARACION_MIN,) + citas[k][1:]
+        for k in range(len(citas) - 1, -1, -1):
+            tope = VENTANA[1] if k == len(citas) - 1 else citas[k + 1][0] - SEPARACION_MIN
+            if citas[k][0] > tope: citas[k] = (tope,) + citas[k][1:]
+        huecos = [min((y[0] - x[0] for x, y in zip(cs, cs[1:])), default=999)
+                  for cs in ([c for c in citas if c[1] == f] for f in {c[1] for c in citas})]
+        n_ = min(huecos)
+        if n_ > nota: mejor, nota = citas, n_
+        if nota >= 100: break
+    return sorted(fijas + mejor)
 
 
 def gh(metodo, ruta, cuerpo=None):
