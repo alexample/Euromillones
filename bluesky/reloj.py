@@ -13,18 +13,50 @@ REPO = os.environ["GITHUB_REPOSITORY"]; TOKEN = os.environ["GITHUB_TOKEN"]; YO =
 MADRID = ZoneInfo("Europe/Madrid")
 DURACION = 5 * 3600 + 40 * 60          # se relanza a las 5 h 40 min
 
-# (flujo, hora, minuto, margen en minutos para recuperar si el reloj llega tarde, entradas[, días de la semana 0=lunes])
+# ------------------------------------------------------------------ plan del día
+# Todo es azar, también la hora: cada día se sortea a qué hora sale cada publicación, respetando su frecuencia.
+# El sorteo usa la fecha como semilla, así que si el reloj se relanza a mitad de día el plan es el mismo.
+#   (flujo, entradas, «familia»): dos publicaciones de la misma familia nunca salen a menos de FAMILIA_H horas
 DIARIAS = [
-    ("navidad-bsky.yml", 7, 50, 80, {}, {6}),        # una vez a la semana: domingo
-    ("wiki-bsky.yml", 14, 0, 45, {}),
-    ("rtve-bsky.yml", 16, 0, 45, {}),
-    ("quiniela-bsky.yml", 17, 0, 45, {}, {4}),       # una vez a la semana: viernes
-    ("matricula-bsky.yml", 18, 0, 90, {}),
-    ("bluesky-azar.yml", 19, 0, 45, {}),
-    ("cancion-bsky.yml", 21, 0, 45, {}),
+    ("bluesky-azar.yml", {}, "loteria"),                                  # Euromillones
+    ("wiki-bsky.yml", {"ya": "true"}, "wiki"),
+    ("rtve-bsky.yml", {"ya": "true"}, "video"),
+    ("cancion-bsky.yml", {"ya": "true"}, "musica"),
+    ("matricula-bsky.yml", {"ya": "true"}, "matricula"),
 ]
-SORTEO = (dt.time(7, 55), dt.time(13, 35))   # sin lugares mientras se retransmite el sorteo (los domingos)
+VENTANA = (9 * 60, 23 * 60)              # las diarias, entre las 9:00 y las 23:00
+SEPARACION_MIN = 45                      # entre dos publicaciones cualesquiera del plan
+FAMILIA_H = 4                            # entre dos de la misma familia (p. ej. Euromillones y quiniela)
+SORTEO_DOMINGO = (7 * 60 + 50, 13 * 60 + 35)
+QUINIELA_VIERNES = (9 * 60, 13 * 60)     # viernes por la mañana
+MARGEN = 45                              # minutos para recuperar una cita si el reloj llega tarde
 DIA_SORTEO = 6
+
+
+def plan(dia: dt.date):
+    """[(minuto del día, flujo, entradas)] para ese día."""
+    import random
+    r = random.Random(f"random-lottery-{dia.isoformat()}")
+    fijas = []
+    if dia.weekday() == DIA_SORTEO:
+        fijas.append((SORTEO_DOMINGO[0], "navidad-bsky.yml", {}, "loteria", SORTEO_DOMINGO[1] - SORTEO_DOMINGO[0]))
+    if dia.weekday() == 4:
+        fijas.append((r.randint(*QUINIELA_VIERNES), "quiniela-bsky.yml", {"ya": "true"}, "loteria", 0))
+    for _ in range(5000):
+        citas = list(fijas)
+        ini = VENTANA[0] if dia.weekday() != DIA_SORTEO else SORTEO_DOMINGO[1] + 20   # el domingo, tras el sorteo
+        for flujo, ent, fam in DIARIAS:
+            citas.append((r.randint(ini, VENTANA[1]), flujo, ent, fam, 0))
+        citas.sort()
+        ok = True
+        for a in range(len(citas)):
+            for b in range(a + 1, len(citas)):
+                ta, tb = citas[a], citas[b]
+                hueco = tb[0] - (ta[0] + ta[4])
+                if hueco < SEPARACION_MIN or (ta[3] == tb[3] and hueco < FAMILIA_H * 60): ok = False; break
+            if not ok: break
+        if ok: return [(m, f, e) for m, f, e, _, _ in citas]
+    return [(m, f, e) for m, f, e, _, _ in sorted(citas)]
 
 
 def gh(metodo, ruta, cuerpo=None):
@@ -51,13 +83,13 @@ def lanzar(flujo, entradas=None):
 def citas(ahora):
     """Citas pendientes ahora mismo: (flujo, hora de la cita, entradas)."""
     hoy = ahora.replace(second=0, microsecond=0)
+    medianoche = hoy.replace(hour=0, minute=0)
     out = []
-    for flujo, h, m, margen, ent, *dias in DIARIAS:
-        if dias and ahora.weekday() not in dias[0]: continue
-        t = hoy.replace(hour=h, minute=m)
-        if t <= ahora <= t + dt.timedelta(minutes=margen): out.append((flujo, t, ent))
+    for m, flujo, ent in plan(ahora.date()):
+        t = medianoche + dt.timedelta(minutes=m)
+        if t <= ahora <= t + dt.timedelta(minutes=MARGEN if flujo != "navidad-bsky.yml" else 80): out.append((flujo, t, ent))
     t = hoy.replace(minute=7)                                      # lugar al azar, cada hora a y 7
-    en_sorteo = ahora.weekday() == DIA_SORTEO and SORTEO[0] <= t.time() <= SORTEO[1]
+    en_sorteo = ahora.weekday() == DIA_SORTEO and SORTEO_DOMINGO[0] <= t.hour * 60 + t.minute <= SORTEO_DOMINGO[1]
     if t <= ahora <= t + dt.timedelta(minutes=40) and not en_sorteo:
         out.append(("lugar-bsky.yml", t, {}))
     if ahora.hour % 2 == 0:                                        # datos de quinielas, cada 2 h
@@ -79,7 +111,10 @@ def main():
     else:
         print("Ya hay un reloj en marcha."); return
     inicio = time.time(); hecho = set()
-    print("Reloj en marcha:", dt.datetime.now(MADRID).strftime("%d/%m %H:%M"), flush=True)
+    ahora = dt.datetime.now(MADRID)
+    print("Reloj en marcha:", ahora.strftime("%d/%m %H:%M"), flush=True)
+    for d in (ahora.date(), ahora.date() + dt.timedelta(days=1)):
+        print(f"Plan del {d:%d/%m}:", ", ".join(f"{m // 60:02d}:{m % 60:02d} {f.split('.')[0]}" for m, f, _ in plan(d)), flush=True)
     while time.time() - inicio < DURACION:
         ahora = dt.datetime.now(MADRID)
         for flujo, t, ent in citas(ahora):
