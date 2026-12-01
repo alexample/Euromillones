@@ -31,9 +31,12 @@ def fmt(ns, ancho=2):
 ULTIMA = {}
 
 def euromillones(_):
+    from resguardo import proximo_sorteo, numero_sorteo, DIAS
     n, e = unicos(5, 1, 50), unicos(2, 1, 12)
-    ULTIMA["euromillones"] = (n, e)
-    return f"🇪🇺 Euromillones\n{fmt(n)}  ⭐ {fmt(e)}", ["Euromillones"]
+    d = proximo_sorteo(datetime.datetime.now(ZoneInfo("Europe/Madrid")))
+    ULTIMA["euromillones"] = (n, e, d)
+    return (f"🇪🇺 Euromillones · sorteo del {DIAS[d.weekday()]} {d:%d/%m/%Y} (nº {numero_sorteo(d):03d})\n"
+            f"{fmt(n)}  ⭐ {fmt(e)}"), ["Euromillones"]
 
 def primitiva(_):
     return f"🎯 La Primitiva\n{fmt(unicos(6, 1, 49))}  R {RND.randint(0, 9)}", ["Primitiva"]
@@ -170,9 +173,9 @@ def main():
         img = alt = None
         if "euromillones" in ULTIMA and cfg.get("resguardo", True):
             from resguardo import resguardo
-            n, e = ULTIMA.pop("euromillones")
+            n, e, dia = ULTIMA.pop("euromillones")
             millon = "".join(RND.choice("BCDFGHJKLMNPRSTVWXYZ") for _ in range(3)) + f"{RND.randint(0, 99999):05d}"
-            img = resguardo([(n, e)], datetime.date.today(), millon)
+            img = resguardo([(n, e)], dia, millon)
             alt = f"Resguardo de Euromillones FALSO y simulado con la combinación {fmt(n)} y estrellas {fmt(e)}. No tiene ningún valor."
             if prueba: open("/tmp/resguardo_post.jpg", "wb").write(img)
         if not prueba:

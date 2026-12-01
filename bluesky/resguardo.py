@@ -26,7 +26,26 @@ def _qr_falso(d, x0, y0, lado, rnd):
         d.rectangle((X + 2 * c, Y + 2 * c, X + 5 * c, Y + 5 * c), fill=TINTA)
 
 
+DIAS = "lunes martes miércoles jueves viernes sábado domingo".split()
+
+
+def proximo_sorteo(ahora: dt.datetime):
+    """Euromillones se sortea martes y viernes; se puede apostar hasta las 19:30 del día del sorteo."""
+    d = ahora.date()
+    if not (d.weekday() in (1, 4) and ahora.time() < dt.time(19, 30)):
+        d += dt.timedelta(days=1)
+        while d.weekday() not in (1, 4): d += dt.timedelta(days=1)
+    return d
+
+
+def numero_sorteo(d: dt.date) -> int:
+    """Nº del sorteo en el año (como en el resguardo: 057 = 19 JUL 22)."""
+    ini = dt.date(d.year, 1, 1)
+    return sum(1 for k in range((d - ini).days + 1) if (ini + dt.timedelta(days=k)).weekday() in (1, 4))
+
+
 def resguardo(apuestas, fecha: dt.date, millon: str, rnd=None) -> bytes:
+    """fecha: la del sorteo (martes o viernes)."""
     """apuestas: [([5 números], [2 estrellas]), ...] (1 a 4)."""
     rnd = rnd or random.Random()
     im = Image.open(BASE).convert("RGB")
@@ -41,7 +60,7 @@ def resguardo(apuestas, fecha: dt.date, millon: str, rnd=None) -> bytes:
         d.rectangle(caja, fill=PAPEL)
     d.rectangle((100, 767, 875, 769), fill=(45, 45, 45))                                              # la raya que cruzaba el marco
     f = ImageFont.truetype(MONO, 40)
-    fecha_txt = f"{rnd.randint(100, 999):03d} {fecha.day:02d} {MESES[fecha.month - 1]} {fecha:%y}"
+    fecha_txt = f"{numero_sorteo(fecha):03d} {fecha.day:02d} {MESES[fecha.month - 1]} {fecha:%y}"
 
     # 2) Nº de apuestas
     d.rectangle((250, 272, 720, 318), fill=PAPEL)
