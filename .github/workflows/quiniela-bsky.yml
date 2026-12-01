@@ -1,8 +1,5 @@
 name: Quiniela al azar (Bluesky)
 on:
-  schedule:
-    - cron: "58 14 * * *"    # 16:58 en verano (Madrid)
-    - cron: "58 15 * * *"    # 16:58 en invierno (Madrid); la que no toca termina sola
   workflow_dispatch:
     inputs:
       ya:

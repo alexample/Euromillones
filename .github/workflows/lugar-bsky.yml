@@ -1,7 +1,5 @@
 name: Lugar al azar (Bluesky)
 on:
-  schedule:
-    - cron: "7 * * * *"      # cada hora
   workflow_dispatch:
     inputs:
       prueba:

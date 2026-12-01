@@ -1,0 +1,18 @@
+name: Reloj (Random Lottery)
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # respaldo: arranca el reloj si la cadena se ha roto
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+jobs:
+  reloj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: bluesky }
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -u bluesky/reloj.py

@@ -1,8 +1,5 @@
 name: Cancion del dia (Bluesky)
 on:
-  schedule:
-    - cron: "58 18 * * *"    # 20:58 en verano (Madrid)
-    - cron: "58 19 * * *"    # 20:58 en invierno (Madrid); la que no toca termina sola
   workflow_dispatch:
     inputs:
       ya:

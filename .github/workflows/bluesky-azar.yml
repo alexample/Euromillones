@@ -1,8 +1,5 @@
 name: Bluesky azar
 on:
-  schedule:
-    - cron: "58 16 * * *"      # 18:58 en verano (Madrid)
-    - cron: "58 17 * * *"      # 18:58 en invierno (Madrid); la que no toca termina sola
   workflow_dispatch:
     inputs:
       tipo:

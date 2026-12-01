@@ -1,8 +1,5 @@
 name: Sorteo virtual de Navidad (Bluesky)
 on:
-  schedule:
-    - cron: "50 5 * * *"     # 07:50 en verano (Madrid)
-    - cron: "50 6 * * *"     # 07:50 en invierno (Madrid); la que no toca termina sola
   workflow_dispatch:
     inputs:
       ya:
