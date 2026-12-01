@@ -8,17 +8,23 @@ jobs:
     steps:
       - run: |
           cat > p.py <<'PY'
-          import urllib.request, re
-          def busca(lat, lon, r=60):
-              pb = (f"!1m5!1sapiv3!5sUS!11m2!1m1!1b0!2m4!1m2!3d{lat}!4d{lon}!2d{r}!3m18!2m2!1ses!2sES!9m1!1e2"
-                    "!11m12!1m3!1e2!2b1!3e2!1m3!1e3!2b1!3e2!1m3!1e10!2b1!3e2!4m6!1e1!1e2!1e3!1e4!1e8!1e6")
-              u = "https://maps.googleapis.com/maps/api/js/GeoPhotoService.SingleImageSearch?pb=" + pb + "&callback=_xdc_._v2mub5"
-              t = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=30).read().decode("utf-8", "replace")
-              return t
+          import urllib.request, math, io, subprocess
+          subprocess.run(["pip","install","-q","pillow"])
+          from PIL import Image
+          def tile(lat, lon, z):
+              n = 2 ** z; x = (lon + 180) / 360 * n
+              y = (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n
+              return int(x), int(y), int((x % 1) * 256), int((y % 1) * 256)
           for nombre, lat, lon in [("Puerta del Sol", 40.4169, -3.7035), ("Villaralbo", 41.4926, -5.6837), ("Monte Perdido", 42.6753, 0.0347), ("Mar", 40.0, 1.5), ("Campo Teruel", 40.8, -1.2)]:
-              t = busca(lat, lon)
-              ids = re.findall(r'\[\d,"([\w-]{22})"\]', t)
-              coords = re.findall(r'\[null,null,(-?\d+\.\d+),(-?\d+\.\d+)\]', t)
-              print(nombre, len(t), ids[:2], coords[:1], t[:160].replace("\n"," "))
+              for u0 in ["https://mts1.googleapis.com/vt?hl=es&lyrs=svv|cb_client:apiv3&style=40,18&x={x}&y={y}&z={z}",
+                         "https://mt1.google.com/vt/lyrs=svv&x={x}&y={y}&z={z}"]:
+                  x, y, px, py = tile(lat, lon, 17)
+                  try:
+                      d = urllib.request.urlopen(urllib.request.Request(u0.format(x=x, y=y, z=17), headers={"User-Agent": "Mozilla/5.0"}), timeout=30).read()
+                      im = Image.open(io.BytesIO(d)).convert("RGBA")
+                      tot = sum(1 for p in im.getdata() if p[3] > 0)
+                      cerca = sum(1 for dx in range(-12, 13) for dy in range(-12, 13) if 0 <= px+dx < 256 and 0 <= py+dy < 256 and im.getpixel((px+dx, py+dy))[3] > 0)
+                      print(nombre, u0[:30], len(d), im.size, "opacos", tot, "cerca", cerca)
+                  except Exception as e: print(nombre, u0[:30], "ERR", e)
           PY
           python3 p.py
