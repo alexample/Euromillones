@@ -12,9 +12,9 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 
 def api(**p):
     u = "https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({**p, "format": "json", "formatversion": 2})
-    for k in range(4):
+    for k in range(6):
         try: return json.load(urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=60))
-        except Exception as e: print("reintento", e); time.sleep(3 + 3 * k)
+        except Exception as e: print("reintento", e); time.sleep(15 * (k + 1))
     return {}
 
 
@@ -74,9 +74,9 @@ def canciones(anyo, titulo):
         for f in filas[cab[-1] + 1:]:
             if len(f) <= max(ic, ia) + desfase: continue
             c = f[ic + desfase][0].strip(' "“”'); a = f[ia + desfase][0].strip()
-            fecha = f[min(1, len(f) - 1)][0] if len(f) > 1 else ""
+            c = re.split(r'"\s*\(', c)[0].strip(' "“”')          # quita la traducción entre paréntesis
             if c and a and len(c) < 120 and not re.fullmatch(r"[\d\W]+", c):
-                out.append({"anyo": anyo, "fecha": fecha[:30], "artista": a, "cancion": c})
+                out.append({"anyo": anyo, "artista": a, "cancion": c})
         if out: break
     return out
 
@@ -96,7 +96,7 @@ def main():
             if k in vistas: continue
             vistas.add(k); todas.append(c); n += 1
         print(anyo, n, cs[:1])
-        time.sleep(0.5)
+        time.sleep(3)
     json.dump(todas, open(os.path.join(AQUI, "numeros1.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     print("total", len(todas), "años", len({c["anyo"] for c in todas}))
 
