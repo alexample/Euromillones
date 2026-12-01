@@ -1,0 +1,23 @@
+name: Sonda once
+on:
+  push:
+    paths: [".github/workflows/sonda-once.yml"]
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          cat > p.py <<'PY'
+          import urllib.request, re
+          H={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36","Accept-Language":"es-ES"}
+          for u in ["https://www.juegosonce.es/resultados-cupon-diario","https://www.juegosonce.es/resultados-cuponazo",
+                    "https://www.juegosonce.es/resultados-ultimos-sorteos","https://www.once.es/juegos/resultados",
+                    "https://www.loteriasyapuestas.es/servicios/buscadorSorteos?game_id=ONCE&celebrados=true&fechaInicioInclusiva=20261124&fechaFinInclusiva=20261130"]:
+              try:
+                  t=urllib.request.urlopen(urllib.request.Request(u,headers=H),timeout=30).read().decode("utf-8","replace")
+                  s=re.sub(r"<script.*?</script>|<style.*?</style>","",t,flags=re.S); s=re.sub(r"<[^>]+>"," ",s); s=re.sub(r"\s+"," ",s)
+                  print("===",u,len(t)); i=s.find("Número"); print(s[max(0,i-300):i+900] if i>=0 else s[:800])
+                  print("JSON/API:", sorted(set(re.findall(r'["\'](/[^"\']*(?:api|json|servicio|resultad)[^"\']*)["\']',t)))[:25])
+              except Exception as e: print("===",u,"ERR",e)
+          PY
+          python3 p.py
