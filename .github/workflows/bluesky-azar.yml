@@ -18,6 +18,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: bluesky
+      - run: pip install --quiet pillow
       - name: Publicar
         env:
           BSKY_HANDLE: ${{ secrets.BSKY_HANDLE || vars.BSKY_HANDLE }}

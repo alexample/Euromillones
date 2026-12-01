@@ -28,8 +28,12 @@ def unicos(n, a, b):
 def fmt(ns, ancho=2):
     return " ".join(str(x).zfill(ancho) for x in ns)
 
+ULTIMA = {}
+
 def euromillones(_):
-    return f"🇪🇺 Euromillones\n{fmt(unicos(5, 1, 50))}  ⭐ {fmt(unicos(2, 1, 12))}", ["Euromillones"]
+    n, e = unicos(5, 1, 50), unicos(2, 1, 12)
+    ULTIMA["euromillones"] = (n, e)
+    return f"🇪🇺 Euromillones\n{fmt(n)}  ⭐ {fmt(e)}", ["Euromillones"]
 
 def primitiva(_):
     return f"🎯 La Primitiva\n{fmt(unicos(6, 1, 49))}  R {RND.randint(0, 9)}", ["Primitiva"]
@@ -90,7 +94,7 @@ def facetas(texto):
                     "features": [{"$type": "app.bsky.richtext.facet#tag", "tag": m.group(1)}]})
     return out
 
-def publicar(texto, idioma="es", enlaces=None, tarjeta=None):
+def publicar(texto, idioma="es", enlaces=None, tarjeta=None, imagen=None, alt=""):
     """enlaces: {texto del ancla: url} para enlazar palabras; tarjeta: {uri, title, description} (vista previa)."""
     handle, clave = os.environ.get("BSKY_HANDLE"), os.environ.get("BSKY_APP_PASSWORD")
     if not handle or not clave:
@@ -108,6 +112,15 @@ def publicar(texto, idioma="es", enlaces=None, tarjeta=None):
                       "features": [{"$type": "app.bsky.richtext.facet#link", "uri": url}]})
     if f: post["facets"] = f
     if tarjeta: post["embed"] = {"$type": "app.bsky.embed.external", "external": tarjeta}
+    if imagen:
+        from PIL import Image
+        import io
+        w, h = Image.open(io.BytesIO(imagen)).size
+        req = urllib.request.Request(f"{PDS}/xrpc/com.atproto.repo.uploadBlob", data=imagen,
+                                     headers={"Content-Type": "image/jpeg", "Authorization": f"Bearer {s['accessJwt']}"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            blob = json.load(r)["blob"]
+        post["embed"] = {"$type": "app.bsky.embed.images", "images": [{"alt": alt, "image": blob, "aspectRatio": {"width": w, "height": h}}]}
     r = llamar("com.atproto.repo.createRecord", {"repo": s["did"], "collection": "app.bsky.feed.post", "record": post}, s["accessJwt"])
     rkey = r["uri"].rsplit("/", 1)[-1]
     return f"https://bsky.app/profile/{s['handle']}/post/{rkey}"
@@ -154,8 +167,16 @@ def main():
     while True:
         texto = componer(cfg, tipo)
         print(texto, "\n" + "-" * 40, flush=True)
+        img = alt = None
+        if "euromillones" in ULTIMA and cfg.get("resguardo", True):
+            from resguardo import resguardo
+            n, e = ULTIMA.pop("euromillones")
+            millon = "".join(RND.choice("BCDFGHJKLMNPRSTVWXYZ") for _ in range(3)) + f"{RND.randint(0, 99999):05d}"
+            img = resguardo([(n, e)], datetime.date.today(), millon)
+            alt = f"Resguardo de Euromillones FALSO y simulado con la combinación {fmt(n)} y estrellas {fmt(e)}. No tiene ningún valor."
+            if prueba: open("/tmp/resguardo_post.jpg", "wb").write(img)
         if not prueba:
-            print("Publicado:", publicar(texto, cfg.get("idioma", "es")), flush=True)
+            print("Publicado:", publicar(texto, cfg.get("idioma", "es"), imagen=img, alt=alt or ""), flush=True)
         if a.cada <= 0: break
         time.sleep(a.cada * 60)
 
