@@ -48,3 +48,7 @@ con un enlace que abre Google Street View en la panorámica más cercana, mirand
 Todos los días a las 17:00 publica dos columnas al azar y el pleno al 15 de la próxima jornada, dibujadas a lápiz
 en el boleto de 1984 de la app Quinielas (misma plantilla `Boleto80.kt`, renderizada con `boleto/Render.kt`).
 Si la próxima jornada aún no está publicada, ese día no publica.
+
+# Canción del día (`cancion_bsky.py`)
+Cada día a las 21:00 publica un número 1 en España (1980-2026, listas de Wikipedia → `numeros1.json`, se rehace con
+el flujo «Datos numeros 1») con su vídeo de YouTube y miniatura. No repite hasta agotar la lista.
