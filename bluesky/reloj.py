@@ -22,12 +22,13 @@ DIARIAS = [
     ("wiki-bsky.yml", {"ya": "true"}, "wiki"),
     ("rtve-bsky.yml", {"ya": "true"}, "video"),
     ("netflix-bsky.yml", {}, "netflix"),
+    ("cupon-bsky.yml", {}, "loteria", {0, 1, 2, 3, 4}, (9 * 60, 20 * 60 + 30)),   # ONCE: lunes-jueves diario, viernes cuponazo
     ("cancion-bsky.yml", {"ya": "true"}, "musica"),
     ("matricula-bsky.yml", {"ya": "true"}, "matricula"),
 ]
 VENTANA = (9 * 60, 23 * 60)              # las diarias, entre las 9:00 y las 23:00
 SEPARACION_MIN = 45                      # entre dos publicaciones cualesquiera del plan
-FAMILIA_H = 4                            # entre dos de la misma familia (p. ej. Euromillones y quiniela)
+FAMILIA_H = 3                            # entre dos de la misma familia (p. ej. Euromillones y quiniela)
 SORTEO_DOMINGO = (7 * 60 + 50, 13 * 60 + 35)
 QUINIELA_VIERNES = (9 * 60, 13 * 60)     # viernes por la mañana
 MARGEN = 45                              # minutos para recuperar una cita si el reloj llega tarde
@@ -46,8 +47,11 @@ def plan(dia: dt.date):
     for _ in range(5000):
         citas = list(fijas)
         ini = VENTANA[0] if dia.weekday() != DIA_SORTEO else SORTEO_DOMINGO[1] + 20   # el domingo, tras el sorteo
-        for flujo, ent, fam in DIARIAS:
-            citas.append((r.randint(ini, VENTANA[1]), flujo, ent, fam, 0))
+        for flujo, ent, fam, *extra in DIARIAS:
+            dias = extra[0] if extra else None
+            if dias is not None and dia.weekday() not in dias: continue
+            a, b = extra[1] if len(extra) > 1 else (VENTANA[0], VENTANA[1])
+            citas.append((r.randint(max(ini, a), b), flujo, ent, fam, 0))
         citas.sort()
         ok = True
         for a in range(len(citas)):
