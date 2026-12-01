@@ -39,3 +39,7 @@ o marcando «Solo probar».
 Cada día sobre las 18:00 (si no hay sorteo virtual en marcha) publica la última matrícula asignada por la DGT,
 tomada de matricula-smv.com (microdatos oficiales), con una imagen de la placa y cuántas matrículas ha avanzado
 desde el aviso anterior. Guarda el último dato en `bluesky/matricula.json`.
+
+# Lugar al azar (`lugar_bsky.py`)
+Cada hora (salvo mientras se retransmite el sorteo virtual) publica un núcleo de población de España al azar
+con un enlace que abre Google Street View en la panorámica más cercana, mirando en una dirección al azar.

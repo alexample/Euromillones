@@ -79,15 +79,19 @@ def llamar(metodo, cuerpo, token=None):
         raise SystemExit(f"Bluesky respondió {e.code} en {metodo}: {e.read().decode(errors='replace')[:300]}")
 
 def facetas(texto):
-    """Hace clicables los #hashtags (Bluesky exige posiciones en bytes UTF-8)."""
+    """Hace clicables los #hashtags y los enlaces (Bluesky exige posiciones en bytes UTF-8)."""
     out, b = [], texto.encode()
-    for m in re.finditer(r"(?<!\w)#(\w+)", texto):
+    for m in re.finditer(r"https?://\S+", texto):
+        out.append({"index": {"byteStart": len(texto[:m.start()].encode()), "byteEnd": len(texto[:m.end()].encode())},
+                    "features": [{"$type": "app.bsky.richtext.facet#link", "uri": m.group(0)}]})
+    for m in re.finditer(r"(?<![\w/=&?#])#(\w+)", texto):
         ini = len(texto[:m.start()].encode()); fin = len(texto[:m.end()].encode())
         out.append({"index": {"byteStart": ini, "byteEnd": fin},
                     "features": [{"$type": "app.bsky.richtext.facet#tag", "tag": m.group(1)}]})
     return out
 
-def publicar(texto, idioma="es"):
+def publicar(texto, idioma="es", enlaces=None, tarjeta=None):
+    """enlaces: {texto del ancla: url} para enlazar palabras; tarjeta: {uri, title, description} (vista previa)."""
     handle, clave = os.environ.get("BSKY_HANDLE"), os.environ.get("BSKY_APP_PASSWORD")
     if not handle or not clave:
         falta = [n for n, v in (("BSKY_HANDLE", handle), ("BSKY_APP_PASSWORD", clave)) if not v]
@@ -97,7 +101,13 @@ def publicar(texto, idioma="es"):
     post = {"$type": "app.bsky.feed.post", "text": texto, "langs": [idioma],
             "createdAt": datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")}
     f = facetas(texto)
+    for ancla, url in (enlaces or {}).items():
+        i = texto.find(ancla)
+        if i >= 0:
+            f.append({"index": {"byteStart": len(texto[:i].encode()), "byteEnd": len(texto[:i + len(ancla)].encode())},
+                      "features": [{"$type": "app.bsky.richtext.facet#link", "uri": url}]})
     if f: post["facets"] = f
+    if tarjeta: post["embed"] = {"$type": "app.bsky.embed.external", "external": tarjeta}
     r = llamar("com.atproto.repo.createRecord", {"repo": s["did"], "collection": "app.bsky.feed.post", "record": post}, s["accessJwt"])
     rkey = r["uri"].rsplit("/", 1)[-1]
     return f"https://bsky.app/profile/{s['handle']}/post/{rkey}"
