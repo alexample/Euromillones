@@ -340,7 +340,8 @@ class DrumGpu(override val radius: Float, capacity: Int, override val ballR: Flo
         val m = leerMisc(2)
         val z = ByteBuffer.allocateDirect(4).order(ByteOrder.nativeOrder())
         GLES31.glBindBuffer(GLES31.GL_SHADER_STORAGE_BUFFER, bMisc[0]); GLES31.glBufferSubData(GLES31.GL_SHADER_STORAGE_BUFFER, 4, 4, z)
-        val media = if (n > 0) sqrt((m[1].toLong() and 0xFFFFFFFFL).toFloat() / 4f / n / pasos)   // (suma/64 por grupo; ×256 por bola) else 0f
+        // cada grupo suma v²×256 y lo divide entre 64 antes de acumular: v² medio = suma / 4 / n / pasos
+        val media = if (n > 0) sqrt((m[1].toLong() and 0xFFFFFFFFL).toFloat() / 4f / n / pasos) else 0f
         quieto = if (omega == 0f && targetOmega == 0f && !gateOpen) quieto + sim * (if (media < 0.03f) 2f else 1f) else 0f
     }
 
