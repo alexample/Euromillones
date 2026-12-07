@@ -178,13 +178,17 @@ class SorteoCore(private val store: Store, private val rnd: () -> Random) {
     /** Bombo pequeño en 3D: esfera de unos 0,9 m (medida estimada; no está publicada). */
     private val PRE_R_3D = 0.45f
 
+    /** Calcular el bombo grande 3D en la GPU (si el móvil puede). */
+    var usarGpu = false
+
     private fun crearBombos(tresD: Boolean) {
-        if (num.es3D == tresD) { num.clear(); pre.clear(); modo3d = tresD; return }
-        (num as? Drum3D)?.close(); (pre as? Drum3D)?.close()
+        val gpu = tresD && usarGpu && DrumGpu.disponible()
+        if (num.es3D == tresD && (!tresD || (num is DrumGpu) == gpu)) { num.clear(); pre.clear(); modo3d = tresD; return }
+        (num as? Bombo3D)?.close(); (pre as? Bombo3D)?.close()
         modo3d = tresD
         if (tresD) {
             preR = PRE_R_3D
-            num = Drum3D(numR, NUMEROS + 64)
+            num = if (gpu) runCatching { DrumGpu(numR, NUMEROS + 64) }.getOrElse { Drum3D(numR, NUMEROS + 64) } else Drum3D(numR, NUMEROS + 64)
             pre = Drum3D(preR, Cat.TOTAL_BOLAS + 16)
         } else {
             preR = Drum.radiusFor(Cat.TOTAL_BOLAS, 0.40f)
@@ -397,8 +401,8 @@ class SorteoCore(private val store: Store, private val rnd: () -> Random) {
 
     /** Guarda la posición de todas las bolas del modo 3D (para retomar tal cual tras cerrar la app). */
     fun guardarFisica(out: java.io.OutputStream): Boolean {
-        val a = num as? Drum3D ?: return false
-        val b = pre as? Drum3D ?: return false
+        val a = num as? Bombo3D ?: return false
+        val b = pre as? Bombo3D ?: return false
         val o = java.io.DataOutputStream(java.io.BufferedOutputStream(out, 1 shl 16))
         o.writeInt(0x424F4D42); o.writeLong(estado.sorteo); o.writeInt(extraidas)
         o.writeFloat(a.angle); o.writeFloat(b.angle)
@@ -408,8 +412,8 @@ class SorteoCore(private val store: Store, private val rnd: () -> Random) {
     }
 
     private fun cargarFisica(id: Long, inp: java.io.InputStream): Boolean {
-        val a = num as? Drum3D ?: return false
-        val b = pre as? Drum3D ?: return false
+        val a = num as? Bombo3D ?: return false
+        val b = pre as? Bombo3D ?: return false
         val i = java.io.DataInputStream(java.io.BufferedInputStream(inp, 1 shl 16))
         if (i.readInt() != 0x424F4D42 || i.readLong() != id) return false
         i.readInt()

@@ -36,6 +36,49 @@ interface Bombo {
     fun snapshot(out: FloatArray?): FloatArray
 }
 
+/** Bombo 3D (CPU o GPU): además puede guardar y leer el estado de todas sus bolas. */
+interface Bombo3D : Bombo {
+    fun escribir(o: java.io.DataOutputStream)
+    fun leer(i: java.io.DataInputStream, valida: (Int) -> Boolean)
+    fun close()
+}
+
+/**
+ * Coloca las bolas en el fondo de la esfera, capa a capa, en el orden dado: es como las deja la
+ * tolva (la primera lira abajo del todo). Empaquetado cúbico centrado en caras (el más compacto).
+ */
+fun colocarFCC(radius: Float, ballR: Float, ids: IntArray, rnd: Random, add3: (Float, Float, Float, Int) -> Unit) {
+    val a = ballR * 2.02f * 1.4142f      // arista de la celda FCC
+    val off = arrayOf(floatArrayOf(0f, 0f, 0f), floatArrayOf(0.5f, 0.5f, 0f), floatArrayOf(0.5f, 0f, 0.5f), floatArrayOf(0f, 0.5f, 0.5f))
+    val lim = radius - ballR * 1.02f
+    var k = 0
+    var yy = -lim
+    while (k < ids.size && yy < lim) {
+        for (sub in 0..1) {                  // dos subcapas por celda en y
+            val yLayer = yy + sub * a * 0.5f
+            if (yLayer > lim || k >= ids.size) break
+            val half = sqrt(max(0f, lim * lim - yLayer * yLayer))
+            var ix = floor(-half / a).toInt()
+            while (ix * a <= half && k < ids.size) {
+                var iz = floor(-half / a).toInt()
+                while (iz * a <= half && k < ids.size) {
+                    for (o in off) {
+                        if ((o[1] == 0.5f) != (sub == 1)) continue
+                        val bx = (ix + o[0]) * a; val bz = (iz + o[2]) * a
+                        if (bx * bx + bz * bz + yLayer * yLayer <= lim * lim && k < ids.size) {
+                            add3(bx + (rnd.nextFloat() - 0.5f) * ballR * 0.04f, yLayer, bz + (rnd.nextFloat() - 0.5f) * ballR * 0.04f, ids[k++])
+                        }
+                    }
+                    iz++
+                }
+                ix++
+            }
+        }
+        yy += a
+    }
+    while (k < ids.size) add3((rnd.nextFloat() - 0.5f) * radius, 0f, (rnd.nextFloat() - 0.5f) * radius, ids[k++])
+}
+
 /**
  * EL BOMBO GRANDE COMPLETO EN 3D: las 100.000 bolas, cada una con su número.
  *
@@ -46,7 +89,7 @@ interface Bombo {
  * La compuerta es un agujero en el polo inferior: la bola que cae por él es la que sale.
  * Cuando la jaula está parada y las bolas quietas, no se calcula nada (reposo).
  */
-class Drum3D(override val radius: Float, capacity: Int, override val ballR: Float = 0.0094f) : Bombo {
+class Drum3D(override val radius: Float, capacity: Int, override val ballR: Float = 0.0094f) : Bombo3D {
     override var n = 0
         private set
     private var cap = capacity
@@ -127,45 +170,10 @@ class Drum3D(override val radius: Float, capacity: Int, override val ballR: Floa
     override fun setId(i: Int, v: Int) { id[i] = v }
     override fun isFree(bx: Float, by: Float) = true
 
-    /**
-     * Coloca las bolas en el fondo de la esfera, capa a capa, en el orden dado: es como las deja la
-     * tolva (la primera lira abajo del todo). Empaquetado cúbico centrado en caras (el más compacto).
-     */
     override fun fillSettled(ids: IntArray, rnd: Random) {
         clear()
         ensure(ids.size)
-        val a = ballR * 2.02f * 1.4142f      // arista de la celda FCC
-        val off = arrayOf(floatArrayOf(0f, 0f, 0f), floatArrayOf(0.5f, 0.5f, 0f), floatArrayOf(0.5f, 0f, 0.5f), floatArrayOf(0f, 0.5f, 0.5f))
-        val lim = radius - ballR * 1.02f
-        var k = 0
-        var layer = 0
-        var yy = -lim
-        while (k < ids.size && yy < lim) {
-            // dos subcapas por celda en y
-            for (sub in 0..1) {
-                val yLayer = yy + sub * a * 0.5f
-                if (yLayer > lim || k >= ids.size) break
-                val half = sqrt(max(0f, lim * lim - yLayer * yLayer))
-                var ix = floor(-half / a).toInt()
-                while (ix * a <= half && k < ids.size) {
-                    var iz = floor(-half / a).toInt()
-                    while (iz * a <= half && k < ids.size) {
-                        for (o in off) {
-                            if ((o[1] == 0.5f) != (sub == 1)) continue
-                            val bx = (ix + o[0]) * a; val bz = (iz + o[2]) * a
-                            if (bx * bx + bz * bz + yLayer * yLayer <= lim * lim && k < ids.size) {
-                                add3(bx + (rnd.nextFloat() - 0.5f) * ballR * 0.04f, yLayer, bz + (rnd.nextFloat() - 0.5f) * ballR * 0.04f, ids[k++])
-                            }
-                        }
-                        iz++
-                    }
-                    ix++
-                }
-            }
-            yy += a
-            layer++
-        }
-        while (k < ids.size) add3((rnd.nextFloat() - 0.5f) * radius, 0f, (rnd.nextFloat() - 0.5f) * radius, ids[k++])
+        colocarFCC(radius, ballR, ids, rnd) { bx, by, bz, b -> add3(bx, by, bz, b) }
         quieto = 0f
     }
 
@@ -404,15 +412,15 @@ class Drum3D(override val radius: Float, capacity: Int, override val ballR: Floa
         return a
     }
 
-    fun close() { team.close() }
+    override fun close() { team.close() }
 
-    fun escribir(o: java.io.DataOutputStream) {
+    override fun escribir(o: java.io.DataOutputStream) {
         o.writeInt(n)
         for (k in 0 until n) { o.writeFloat(x[k]); o.writeFloat(y[k]); o.writeFloat(z[k]); o.writeInt(id[k]) }
     }
 
     /** Lee las bolas guardadas; solo se quedan las que siguen en el bombo ([valida]). */
-    fun leer(i: java.io.DataInputStream, valida: (Int) -> Boolean) {
+    override fun leer(i: java.io.DataInputStream, valida: (Int) -> Boolean) {
         clear()
         val m = i.readInt()
         ensure(m)

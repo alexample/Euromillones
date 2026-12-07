@@ -342,6 +342,8 @@ private fun Calendario(e: Estado) {
 @Composable
 private fun Fisica3D(e: Estado) {
     val m3 by Sorteo.modo3d.collectAsState()
+    val gpu by Sorteo.gpu.collectAsState()
+    val motor by Sorteo.motor.collectAsState()
     val prueba by Sorteo.prueba.collectAsState()
     val probando by Sorteo.probando.collectAsState()
     Card {
@@ -358,6 +360,11 @@ private fun Fisica3D(e: Estado) {
                 Switch(checked = m3, onCheckedChange = Sorteo::setModo3d)
                 Text("  Usar 3D (100.000 bolas) en el próximo sorteo nuevo", style = MaterialTheme.typography.bodySmall)
             }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Switch(checked = gpu, onCheckedChange = Sorteo::setGpu)
+                Text("  Calcular el bombo grande en la GPU (OpenGL ES 3.1)", style = MaterialTheme.typography.bodySmall)
+            }
+            if (motor.isNotEmpty()) Text("Motor de este sorteo: $motor", style = MaterialTheme.typography.labelSmall)
             OutlinedButton(onClick = Sorteo::probar, enabled = !probando) { Text(if (probando) "Midiendo…" else "Prueba de rendimiento") }
             prueba?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             Text("Con física completa la velocidad útil es 1×: si el móvil no llega, el sorteo dura más. Conviene tenerlo enchufado.",
