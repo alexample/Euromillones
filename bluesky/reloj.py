@@ -23,6 +23,7 @@ DIARIAS = [
     ("rtve-bsky.yml", {"ya": "true"}, "video", 5, None, None),
     ("cancion-bsky.yml", {"ya": "true"}, "musica", 5, None, None),
     ("netflix-bsky.yml", {}, "netflix", 5, None, None),
+    ("lugar-bsky.yml", {}, "lugar", 4, None, None),                                       # lugar al azar
     ("bluesky-azar.yml", {}, "loteria", 1, None, None),                                   # Euromillones
     ("matricula-bsky.yml", {"ya": "true"}, "matricula", 1, None, None),
     ("cupon-bsky.yml", {}, "loteria", 1, {0, 1, 2, 3, 4}, (9 * 60, 20 * 60 + 30)),       # ONCE: L-J diario, V cuponazo
@@ -107,10 +108,6 @@ def citas(ahora):
     for m, flujo, ent in plan(ahora.date()):
         t = medianoche + dt.timedelta(minutes=m)
         if t <= ahora <= t + dt.timedelta(minutes=MARGEN if flujo != "navidad-bsky.yml" else 80): out.append((flujo, t, ent))
-    t = hoy.replace(minute=7)                                      # lugar al azar, cada hora a y 7
-    en_sorteo = ahora.weekday() == DIA_SORTEO and SORTEO_DOMINGO[0] <= t.hour * 60 + t.minute <= SORTEO_DOMINGO[1]
-    if t <= ahora <= t + dt.timedelta(minutes=40) and not en_sorteo:
-        out.append(("lugar-bsky.yml", t, {}))
     for h, m in ((10, 35), (22, 35), (23, 35)):                    # resultados de Euromillones y Quiniela
         t = hoy.replace(hour=h, minute=m)
         if t <= ahora <= t + dt.timedelta(minutes=30): out.append(("resultados-bsky.yml", t, {}))

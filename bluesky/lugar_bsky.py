@@ -79,9 +79,9 @@ def main():
     ap.add_argument("--prueba", action="store_true")
     prueba = ap.parse_args().prueba or os.environ.get("PRUEBA", "").lower() in ("1", "true")
     nombre, hab, ccaa, lat, lon, rumbo, url = lugar()
-    h = f" · {hab:,} hab.".replace(",", ".") if hab else ""
-    texto = (f"🎲📍 Lugar al azar de España: {nombre} ({ccaa}){h}\n"
-             f"Mirando al {RUMBOS[round(rumbo / 45) % 8]} desde {lat:.4f}, {lon:.4f}\n\n"
+    h = f"{hab:,} habitantes · ".replace(",", ".") if hab else ""
+    texto = (f"📍 {nombre} ({ccaa})\n\n"
+             f"{h}mirando al {RUMBOS[round(rumbo / 45) % 8]} desde {lat:.4f}, {lon:.4f}\n\n"
              f"👀 Abrir en Street View\n\n#RandomPlace #StreetView #España")
     print(texto, "\n", url)
     if not prueba:
