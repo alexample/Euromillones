@@ -462,5 +462,21 @@
 "num": "09321",
 "serie": 33,
 "post": "3n4xfb46yrm2o"
+},
+{
+"juego": "euromillones",
+"sorteo": "2026-12-22",
+"n": [
+6,
+12,
+18,
+45,
+50
+],
+"e": [
+5,
+12
+],
+"post": "3n526eumyze2p"
 }
 ]
